@@ -1,0 +1,93 @@
+#!/usr/bin/make
+
+# SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+ADDON := ./addon
+SRC := ./src
+FIREFOX_PROFILE := ./profile.firefox
+CHROME_PROFILE := ./profile.chrome
+START_URL := https://longreads.com/
+
+CHROME_CMD := $(shell command -v chrome || command -v chromium)
+
+ESLINT  := npx eslint
+GULP := npx gulp
+PRETTIER := npx prettier
+WEB_EXT := npx web-ext
+
+.PHONY: all
+all: clean lint source-build
+
+.PHONY: lint
+lint: source-lint source-build moz-lint
+
+.PHONY: clean
+clean: source-clean
+
+.PHONY: release
+release: export NODE_ENV=production
+release: all release-firefox release-chrome
+
+.PHONY: source-lint
+source-lint:
+	$(PRETTIER) -c src
+	$(ESLINT) src
+
+.PHONY: source-build
+source-build:
+	$(GULP)
+
+.PHONY: source-clean
+source-clean:
+	rm -f $(ADDON)/manifest.json
+	rm -rf $(ADDON)/dist
+
+.PHONY: source-watch
+source-watch:
+	$(GULP) watch
+
+.PHONY: webext-run-firefox
+webext-run-firefox:
+	test -d $(FIREFOX_PROFILE) || mkdir $(FIREFOX_PROFILE)
+	$(WEB_EXT) run -s $(ADDON) -p $(FIREFOX_PROFILE) \
+		--keep-profile-changes \
+		--devtools \
+		--url $(START_URL)
+
+.PHONY: webext-run-chrome
+webext-run-chrome:
+	test -d $(CHROME_PROFILE) || mkdir $(CHROME_PROFILE)
+	$(WEB_EXT) run -s $(ADDON) \
+		--chromium-profile $(CHROME_PROFILE) \
+		--target chromium \
+		--keep-profile-changes \
+		--browser-console \
+		--url $(START_URL)
+
+.PHONY: moz-run
+moz-run: source-build
+	${MAKE} -j2 source-watch webext-run-firefox
+
+.PHONY: moz-lint
+moz-lint:
+	$(WEB_EXT) lint -s $(ADDON)
+
+.PHONY: release-firefox
+release-firefox: source-lint source-build moz-lint
+	test -d web-ext-artifacts || mkdir web-ext-artifacts
+	set -e ;\
+	dest=$(shell echo 'let x = require("./addon/manifest.json"); console.log(x.name + "-" + x.version)' | node -) ;\
+	unset WEB_EXT_FIREFOX_BINARY WEB_EXT_API_KEY WEB_EXT_API_SECRET ;\
+	$(WEB_EXT) build -s $(ADDON) \
+	--filename $$dest-firefox.zip \
+	--overwrite-dest
+
+.PHONY: release-chrome
+release-chrome: source-lint source-build
+	test -d web-ext-artifacts || mkdir web-ext-artifacts
+	set -e ;\
+	dest=$(shell echo 'let x = require("./addon/manifest.json"); console.log(x.name + "-" + x.version)' | node -) ;\
+	(cd $(ADDON) && zip -qr -9 -X ../web-ext-artifacts/$$dest-chrome.zip .) ;\
+	echo "web-ext-artifacts/$$dest-chrome.zip writen"
