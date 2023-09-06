@@ -1,0 +1,6 @@
+/node_modules
+/profile.chrome
+/profile.firefox
+/addon/dist/*
+/addon/manifest.json
+/web-ext-artifacts
