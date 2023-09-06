@@ -1,0 +1,14 @@
+/*
+SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
+
+SPDX-License-Identifier: GPL-3.0-only
+*/
+
+@import "tailwindcss/base.css";
+@import "tailwindcss/components.css";
+@import "tailwindcss/utilities.css";
+
+html,
+body {
+  font-size: 16px;
+}
