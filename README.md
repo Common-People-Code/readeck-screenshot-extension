@@ -1,0 +1,31 @@
+# Readeck Browser Extension
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+
+[Readeck](https://codeberg.org/readeck/readeck) is a simple web application that lets you save the
+precious readable content of web pages you like and want to keep
+forever. \
+See it as a bookmark manager and a read later tool.
+
+More information on [https://codeberg.org/readeck/readeck](https://codeberg.org/readeck/readeck)
+
+This is the browser extension that lets you save pages directly from your browser.
+
+![](./screenshots/screenshot-02.png)
+
+## Features
+
+### Send the content as you see it
+
+Sometimes, Readeck can't directly save an article. There can be many reasons for that; the service is blocked by a website or it's a subscription only website.
+
+The extension solves these issues by sending the full content of the page you want to save, including images.
+
+### Select content
+
+In other occasions, you might need to save only a specific part of a page. If you select some text and click on the Readeck button, only the selected part will be sent to Readeck. \
+You can even save multiple selections at once!
+
+## Installation
+
+Soon available for Firefox and Chrome on their respective extension repositories.
