@@ -20,6 +20,7 @@ let initialPosition = 0
  * @property {Object} metadata Article Metadata
  * @property {Object} headers HTTP headers
  * @property {string} content HTMLcontent
+ * @property {string[]} labels Labels
  * @property {boolean} fromSelection Content comes from a selection
  * @property {array} prefetch Resources to fetch
  */
@@ -211,6 +212,7 @@ async function getPage() {
     metadata: {},
     headers: {},
     content: "",
+    labels: [],
     fromSelection: false,
     prefetch: [],
   }

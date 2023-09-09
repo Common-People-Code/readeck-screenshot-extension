@@ -10,6 +10,7 @@
 
   import {savePage, getBookmark} from "../lib/readeck-api"
   import {noConfirmSave, serverURL} from "../lib/store"
+  import Labels from "./labels.svelte"
   import Progress from "./progress.svelte"
 
   const States = Object.freeze({
@@ -219,9 +220,15 @@
       <input
         type="text"
         id="title"
-        class="w-full p-1 border rounded"
+        class="w-full p-2 border rounded hf:border-primary"
         bind:value="{title}" />
     </p>
+
+    <div class="mt-2 mb-4">
+      <label for="label" class="font-semibold">Labels</label>
+      <Labels bind:labels="{page.labels}" />
+    </div>
+
     <button
       class="w-full bg-primary hf:bg-primary-dark text-white font-semibold text-base p-2 rounded"
       on:click="{save}">Save this page</button>

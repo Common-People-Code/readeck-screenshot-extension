@@ -84,6 +84,12 @@ async function savePage(url, params, page, resources) {
     form.append("feature_find_main", false)
   }
 
+  if (Array.isArray(page.labels)) {
+    for (let label of page.labels) {
+      form.append("labels", label)
+    }
+  }
+
   // Add main resource (the page)
   form.append(
     "resource",
