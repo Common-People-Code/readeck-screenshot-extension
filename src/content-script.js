@@ -20,7 +20,8 @@ let initialPosition = 0
  * @property {Object} metadata Article Metadata
  * @property {Object} headers HTTP headers
  * @property {string} content HTMLcontent
- * @property {array} prefetch: Resources to fetch
+ * @property {boolean} fromSelection Content comes from a selection
+ * @property {array} prefetch Resources to fetch
  */
 
 /**
@@ -210,6 +211,7 @@ async function getPage() {
     metadata: {},
     headers: {},
     content: "",
+    fromSelection: false,
     prefetch: [],
   }
 
@@ -221,6 +223,7 @@ async function getPage() {
   let doc
   if (selection.type.toLowerCase() == "range" && selection.rangeCount > 0) {
     doc = getSelection()
+    page.fromSelection = true
   } else {
     doc = await getDocument()
   }

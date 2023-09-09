@@ -80,6 +80,10 @@ async function savePage(url, params, page, resources) {
   form.append("url", page.url)
   form.append("title", page.title)
 
+  if (page.fromSelection === true) {
+    form.append("feature_find_main", false)
+  }
+
   // Add main resource (the page)
   form.append(
     "resource",
