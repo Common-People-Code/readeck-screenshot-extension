@@ -1,6 +1,7 @@
 # Readeck Browser Extension
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Download For Firefox](https://img.shields.io/badge/firefox-download-orange?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/readeck/)
 
 [Readeck](https://codeberg.org/readeck/readeck) is a simple web application that lets you save the
 precious readable content of web pages you like and want to keep
@@ -28,4 +29,10 @@ You can even save multiple selections at once!
 
 ## Installation
 
-Soon available for Firefox and Chrome on their respective extension repositories.
+### Firefox
+
+You can install the Readeck Extension from the [Mozilla Addon Repository](https://addons.mozilla.org/en-US/firefox/addon/readeck/)
+
+### Other browsers
+
+Soon available for Chrome and other browsers on their respective extension repositories.
