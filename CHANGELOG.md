@@ -1,5 +1,9 @@
 # Changlog
 
+## [1.1.1] - 2023-09-10
+### Fixed
+- Logout button was not present when the server is not responding.
+
 ## [1.1.0] - 2023-09-09
 ### Added
 - Labels for new bookmarks,
