@@ -22,7 +22,7 @@
       <img src="./logo.svg" alt="" width="24" height="24" />
       <h1 class="font-bold text-xl">Readeck</h1>
     </div>
-    {#if $online}
+    {#if $token}
       <span>
         <button
           class="font-semibold bg-gray-200 hf:bg-gray-300 px-2 py-1 rounded"
