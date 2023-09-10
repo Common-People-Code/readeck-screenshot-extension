@@ -12,7 +12,7 @@ More information on [https://codeberg.org/readeck/readeck](https://codeberg.org/
 
 This is the browser extension that lets you save pages directly from your browser.
 
-![](./screenshots/screenshot-02.png)
+![](./screenshots/screenshot-03.png)
 
 ## Features
 
