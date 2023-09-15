@@ -30,7 +30,10 @@ clean:
 
 .PHONY: release
 release: export NODE_ENV=production
-release: all release-firefox release-chrome release-sources
+release: all
+	${MAKE} release-firefox
+	${MAKE} release-chrome
+	${MAKE} release-sources
 
 .PHONY: source-lint
 source-lint:

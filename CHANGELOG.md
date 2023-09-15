@@ -1,5 +1,12 @@
 # Changlog
 
+## [1.2.0] - 2023-09-15
+### Added
+- Manifest v3 compatibility
+- Check (and require) permissions upon opening
+- Fail later in case of wrong token, wrong host or network error
+
+
 ## [1.1.1] - 2023-09-10
 ### Fixed
 - Logout button was not present when the server is not responding.
