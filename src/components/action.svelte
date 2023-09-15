@@ -6,14 +6,35 @@
   "use strict"
 
   import {onMount} from "svelte"
-  import {loadProfile, logout, online, token, username} from "../lib/store"
+  import {writable} from "svelte/store"
+  import browser from "webextension-polyfill"
 
+  import {loadSettings, logout, online, token, username} from "../lib/store"
   import Login from "./login.svelte"
   import Save from "./save.svelte"
 
+  const hasPermissions = writable()
+
   onMount(async () => {
-    await loadProfile()
+    hasPermissions.subscribe((value) => {
+      if (value) {
+        loadSettings()
+      }
+    })
+    hasPermissions.set(
+      await browser.permissions.contains({
+        origins: ["http://*/*", "https://*/*"],
+      }),
+    )
   })
+
+  async function grantPermissions() {
+    hasPermissions.set(
+      await browser.permissions.request({
+        origins: ["http://*/*", "https://*/*"],
+      }),
+    )
+  }
 </script>
 
 <div class="h-full flex flex-col bg-gray-50">
@@ -34,21 +55,29 @@
   </div>
 
   <div class="min-h-[200px] grow px-4 py-8 flex flex-col place-content-center">
-    {#if !$token}
+    {#if !$hasPermissions}
+      <p class="mb-4">
+        Readeck needs your permission to access data remotely on any website,
+        for the following purposes:
+      </p>
+
+      <ul class="mb-4 list-disc list-inside">
+        <li>Connect to Readeck</li>
+        <li>Retrieve the current page information</li>
+        <li>Fetch images</li>
+      </ul>
+
+      <p class="mb-4">This is only used to create a new bookmark.</p>
+
+      <button
+        on:click="{grantPermissions}"
+        class="w-full bg-primary hover:bg-primary-dark text-white font-semibold p-2 text-base rounded"
+        >Grant Permissions</button>
+    {:else if !$token}
       <!-- If there's not configured token, the user must log-in -->
       <Login />
-    {:else if $username}
-      <!-- If we have a username, the user is connected -->
-      <Save />
     {:else}
-      <!-- token and no username, the user is not connected for some reason -->
-      <p class="p-2 text-red-800 bg-red-100 border-2 border-red-800 rounded-md">
-        {#if $online}
-          Can't connect to Readeck with the current credentials.
-        {:else}
-          Can't connect to Readeck server.
-        {/if}
-      </p>
+      <Save />
     {/if}
   </div>
 </div>

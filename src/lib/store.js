@@ -90,6 +90,7 @@ async function loadProfile() {
  * logout removes the user information from the extension storage.
  */
 async function logout() {
+  await loadProfile()
   if (get(tokenID)) {
     await deleteToken()
     tokenID.set(null)

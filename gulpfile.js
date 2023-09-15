@@ -83,6 +83,12 @@ function write_manifest(done) {
   manifest.description = pkg.description
   manifest.author = `${pkg.author.name} <${pkg.author.email}>`
 
+  if (process.env.TARGET_BROWSER == "chrome") {
+    manifest.background = {
+      service_worker: manifest.background.scripts[0],
+    }
+  }
+
   let dest = path.join(DEST, "manifest.json")
 
   fs.writeFile(dest, JSON.stringify(manifest, null, "  ") + "\n", done)

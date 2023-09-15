@@ -5,7 +5,7 @@
   "description": "Readeck browser extension",
   "author": {
     "name": "Olivier Meunier",
-    "email": "olivier@neokraft.net"
+    "email": "olivier@readeck.com"
   },
   "license": "GPL-3.0-only",
   "devDependencies": {

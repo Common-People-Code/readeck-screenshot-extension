@@ -235,9 +235,6 @@ async function getPage() {
   }
 
   // Prepare the document by applying some readability filters.
-  // const rb = new Readability(document)
-  // page.metadata = rb._getArticleMetadata(rb._getJSONLD(document))
-  // page.title = page.metadata.title
   page.metadata = getArticleMetadata(document)
   page.title = page.metadata.title
 
@@ -301,7 +298,7 @@ async function getPage() {
 
   // Collect page headers
   rsp = await rsp
-  page.headers = Object.fromEntries(rsp.headers.entries())
+  page.headers = Object.fromEntries(rsp.headers)
 
   return page
 }

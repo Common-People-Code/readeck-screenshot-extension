@@ -38,7 +38,7 @@ async function readeckApiCall(url, params) {
     let response = await fetch(url, args)
 
     let error = null
-    if (response.status == 401) {
+    if (response.status == 401 || response.status == 403) {
       error = "Unauthorized access to Readeck"
     } else if (response.status == 422) {
       error = "Transfered data is not valid"

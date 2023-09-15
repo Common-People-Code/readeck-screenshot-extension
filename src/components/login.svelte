@@ -5,9 +5,6 @@
 
   "use strict"
 
-  import {onMount} from "svelte"
-  import {get} from "svelte/store"
-
   import {logIn} from "../lib/readeck-api"
   import {
     grantApiPermission,
@@ -32,18 +29,23 @@
       return
     }
 
-    let r = await logIn(server + "/", username, password)
-    server = r.url.replace(/api\/auth$/, "")
+    try {
+      let r = await logIn(server + "/", username, password)
+      server = r.url.replace(/api\/auth$/, "")
 
-    if (r.ok) {
-      token.set(r.json.token)
-      serverURL.set(server)
-      await saveSettings()
-      await loadProfile()
-    } else if (r.status == 403) {
-      error = "Invalid username and/or password"
-    } else {
-      error = "Unable to connect to server"
+      if (r.ok) {
+        token.set(r.json.token)
+        serverURL.set(server)
+        await saveSettings()
+        await loadProfile()
+      } else if (r.status == 403) {
+        error = "Invalid username and/or password"
+      } else {
+        error = "Unable to connect to server"
+      }
+    } catch (e) {
+      console.error(e)
+      error = "Could not connect to the server"
     }
   }
 </script>
@@ -61,7 +63,7 @@
     </div>
   {/if}
 
-  <form on:submit|preventDefault="{apiLogin}">
+  <form class="my-2" on:submit|preventDefault="{apiLogin}">
     <div class="mb-2">
       <label for="username" class="font-semibold">Username</label>
       <input

@@ -24,7 +24,9 @@ all: clean lint source-build
 lint: source-lint source-build moz-lint
 
 .PHONY: clean
-clean: source-clean
+clean:
+	rm -f $(ADDON)/manifest.json
+	rm -rf $(ADDON)/dist
 
 .PHONY: release
 release: export NODE_ENV=production
@@ -38,11 +40,6 @@ source-lint:
 .PHONY: source-build
 source-build:
 	$(GULP)
-
-.PHONY: source-clean
-source-clean:
-	rm -f $(ADDON)/manifest.json
-	rm -rf $(ADDON)/dist
 
 .PHONY: source-watch
 source-watch:
@@ -82,7 +79,7 @@ release-sources:
 	git archive --format zip --output web-ext-artifacts/$$dest-sources.zip $(shell git rev-parse --abbrev-ref HEAD)
 
 .PHONY: release-firefox
-release-firefox: source-lint source-build moz-lint
+release-firefox: clean source-lint source-build moz-lint
 	test -d web-ext-artifacts || mkdir web-ext-artifacts
 	set -e ;\
 	dest=$(shell echo 'let x = require("./addon/manifest.json"); console.log(x.name + "-" + x.version)' | node -) ;\
@@ -92,7 +89,8 @@ release-firefox: source-lint source-build moz-lint
 	--overwrite-dest
 
 .PHONY: release-chrome
-release-chrome: source-lint source-build
+release-chrome: export TARGET_BROWSER=chrome
+release-chrome: clean source-lint source-build
 	test -d web-ext-artifacts || mkdir web-ext-artifacts
 	set -e ;\
 	dest=$(shell echo 'let x = require("./addon/manifest.json"); console.log(x.name + "-" + x.version)' | node -) ;\

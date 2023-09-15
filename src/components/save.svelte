@@ -34,20 +34,18 @@
 
   onMount(async () => {
     // Prepare messaging port and inject content-script
-    port = await new Promise((resolve) => {
+    port = await new Promise(async (resolve) => {
       browser.runtime.onConnect.addListener((p) => {
         // Set messaging port
         resolve(p)
       })
-      browser.tabs.executeScript({
-        file: "/dist/content-script.js",
-      })
-    })
 
-    port.onMessage.addListener((m) => {
-      if (m.type == "progress") {
-        progress = m.value
-      }
+      // Load content script
+      const tab = await browser.tabs.query({active: true, currentWindow: true})
+      await browser.scripting.executeScript({
+        files: ["/dist/content-script.js"],
+        target: {tabId: tab[0].id},
+      })
     })
 
     if ($noConfirmSave === true) {
