@@ -1,5 +1,9 @@
 # Changlog
 
+## [1.2.1] - 2023-09-16
+### Fixed
+- Restored the progression indicator during page loag
+
 ## [1.2.0] - 2023-09-15
 ### Added
 - Manifest v3 compatibility
