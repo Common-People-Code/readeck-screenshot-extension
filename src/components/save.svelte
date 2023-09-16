@@ -48,6 +48,12 @@
       })
     })
 
+    port.onMessage.addListener((m) => {
+      if (m.type == "progress") {
+        progress = m.value
+      }
+    })
+
     if ($noConfirmSave === true) {
       await loadPage()
     }
