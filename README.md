@@ -1,7 +1,8 @@
 # Readeck Browser Extension
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Download For Firefox](https://img.shields.io/badge/firefox-download-orange?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/readeck/)
+[![Download For Firefox](https://img.shields.io/badge/firefox-download-FF7139?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/readeck/)
+[![Download For Chrome](https://img.shields.io/badge/chrome-download-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/readeck/jnmcpmfimecibicbojhopfkcbmkafhee)
 
 [Readeck](https://codeberg.org/readeck/readeck) is a simple web application that lets you save the
 precious readable content of web pages you like and want to keep
@@ -31,8 +32,8 @@ You can even save multiple selections at once!
 
 ### Firefox
 
-You can install the Readeck Extension from the [Mozilla Addon Repository](https://addons.mozilla.org/en-US/firefox/addon/readeck/)
+You can install the Readeck Extension from the [Mozilla Addon Repository](https://addons.mozilla.org/en-US/firefox/addon/readeck/).
 
-### Other browsers
+### Chrome, Chromium
 
-Soon available for Chrome and other browsers on their respective extension repositories.
+You can install the Readeck Extention from the [Chrome Web Store](https://chromewebstore.google.com/detail/readeck/jnmcpmfimecibicbojhopfkcbmkafhee).
