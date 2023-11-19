@@ -4,9 +4,7 @@
 [![Download For Firefox](https://img.shields.io/badge/firefox-download-FF7139?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/readeck/)
 [![Download For Chrome](https://img.shields.io/badge/chrome-download-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/readeck/jnmcpmfimecibicbojhopfkcbmkafhee)
 
-[Readeck](https://codeberg.org/readeck/readeck) is a simple web application that lets you save the
-precious readable content of web pages you like and want to keep
-forever. \
+[Readeck](https://codeberg.org/readeck/readeck) is a simple web application that lets you save the precious readable content of web pages you like and want to keep forever. \
 See it as a bookmark manager and a read later tool.
 
 More information on [https://codeberg.org/readeck/readeck](https://codeberg.org/readeck/readeck)
