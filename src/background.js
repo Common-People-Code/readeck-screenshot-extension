@@ -101,7 +101,7 @@ async function savePage(url, params, page, resources) {
   )
 
   resources.forEach((x) => {
-    const b = Uint8Array.from(atob(x.body), (c) => c.charCodeAt(0))
+    const b = base64ToArrayBuffer(x.body)
     form.append(
       "resource",
       new Blob([
@@ -141,8 +141,38 @@ async function fetchResource(src) {
   return {
     url: src,
     headers,
-    body: btoa(String.fromCharCode(...new Uint8Array(body))),
+    body: arrayBufferToBase64(body),
   }
+}
+
+/**
+ * arrayBufferToBase64 converts an ArrayBuffer to a base64 string.
+ *
+ * @param {ArrayBuffer} buffer input buffer
+ * @returns {string} base64 encoded value
+ */
+function arrayBufferToBase64(buffer) {
+  const byteNumbers = new Uint8Array(buffer)
+  let byteCharacters = ""
+  for (let i = 0; i < byteNumbers.byteLength; i++) {
+    byteCharacters += String.fromCharCode(byteNumbers[i])
+  }
+  return btoa(byteCharacters)
+}
+
+/**
+ * base64ToArrayBuffer converts a base64 string to an ArrayBuffer
+ *
+ * @param {string} data base64 input string
+ * @returns {ArrayBuffer} decoded buffer
+ */
+function base64ToArrayBuffer(data) {
+  const byteCharacters = atob(data)
+  const byteNumbers = new Array(byteCharacters.length)
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteNumbers[i] = byteCharacters.charCodeAt(i)
+  }
+  return new Uint8Array(byteNumbers)
 }
 
 browser.runtime.onMessage.addListener(async (message) => {
