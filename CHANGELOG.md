@@ -1,5 +1,9 @@
 # Changlog
 
+## [1.2.2] - 2023-12-20
+### Fixed
+- Fixed an error that prevented fetching big images
+
 ## [1.2.1] - 2023-09-16
 ### Fixed
 - Restored the progression indicator during page load
