@@ -6,6 +6,7 @@
 
   export let labels = []
   let label
+  let labelElement
 
   function addLabel(evt) {
     evt.preventDefault()
@@ -19,9 +20,11 @@
       })
       .toSorted()
     label = ""
+    labelElement.focus()
   }
   function removeLabel(label) {
     labels = labels.filter((v) => v != label)
+    labelElement.focus()
   }
 </script>
 
@@ -50,13 +53,18 @@
       </li>
     {/each}
   </ul>
-  <p>
+  <p class="flex gap-2 group">
     <input
       type="text"
       id="label"
       size="20"
       bind:value="{label}"
+      bind:this="{labelElement}"
       placeholder="Add a label"
-      class="p-2 w-full border rounded hf:border-primary" />
+      class="flex-grow p-2 w-full border rounded hf:border-primary" />
+    <button
+      type="submit"
+      class="whitespace-nowrap bg-gray-200 text-white group-hfw:bg-primary text-sm p-2 rounded"
+      >Add label</button>
   </p>
 </form>

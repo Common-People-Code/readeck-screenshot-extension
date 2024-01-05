@@ -6,4 +6,9 @@ const plugin = require("tailwindcss/plugin")
 
 module.exports = plugin(function ({addVariant, config, e}) {
   addVariant("hf", ["&:hover", "&:focus"])
+  addVariant("group-hfw", [
+    ":merge(.group):hover &",
+    ":merge(.group):focus &",
+    ":merge(.group):focus-within &",
+  ])
 })

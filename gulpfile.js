@@ -66,14 +66,11 @@ function css_bundle() {
     processors.push(require("cssnano"))
   }
 
-  return (
-    gulp
-      .src(["src/ui/index.css"])
-      // .pipe(sassCompiler().on("error", sassCompiler.logError))
-      .pipe(gulpRename("bundle.css"))
-      .pipe(gulpPostcss(processors))
-      .pipe(gulp.dest(path.join(DEST, "dist")))
-  )
+  return gulp
+    .src(["src/ui/index.css"])
+    .pipe(gulpRename("bundle.css"))
+    .pipe(gulpPostcss(processors))
+    .pipe(gulp.dest(path.join(DEST, "dist")))
 }
 
 function write_manifest(done) {

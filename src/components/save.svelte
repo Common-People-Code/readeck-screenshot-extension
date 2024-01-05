@@ -29,7 +29,6 @@
   let resources
   let progress = 0
 
-  let title = ""
   let bookmarkLink = ""
 
   onMount(async () => {
@@ -63,7 +62,6 @@
     state = States.Loading
     try {
       page = await sendCommand("getPage")
-      title = page.title
 
       if (!page) {
         error = "Something went wrong"
@@ -225,7 +223,7 @@
         type="text"
         id="title"
         class="w-full p-2 border rounded hf:border-primary"
-        bind:value="{title}" />
+        bind:value="{page.title}" />
     </p>
 
     <div class="mt-2 mb-4">

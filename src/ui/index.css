@@ -4,11 +4,24 @@ SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
 SPDX-License-Identifier: GPL-3.0-only
 */
 
-@import "tailwindcss/base.css";
-@import "tailwindcss/components.css";
-@import "tailwindcss/utilities.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 html,
 body {
   font-size: 16px;
+}
+
+@layer components {
+  :focus-visible {
+    @apply outline-none;
+    @apply ring-2 ring-yellow-500 bg-yellow-50;
+    @apply ring-offset-2 ring-offset-yellow-50;
+  }
+
+  input:hover,
+  input:focus {
+    @apply outline-offset-0 ring-0;
+  }
 }
