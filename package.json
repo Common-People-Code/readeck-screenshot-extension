@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "readeck-extension",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Readeck browser extension",
   "author": {
     "name": "Olivier Meunier",

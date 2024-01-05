@@ -1,5 +1,12 @@
 # Changlog
 
+## [1.2.3] - 2024-01-05
+### Fixed
+- Fixed a bug preventing sending a modified title
+
+### Added
+- Added a button next to the label field (same UI as Readeck)
+
 ## [1.2.2] - 2023-12-20
 ### Fixed
 - Fixed an error that prevented fetching big images
