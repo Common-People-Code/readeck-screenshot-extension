@@ -311,7 +311,7 @@ async function getPage() {
     page.headers[k.toLowerCase()] = v
   }
   // Always set the content-type encoding to utf-8
-  page.headers["content-type"] = "text/html; encoding=utf-8"
+  page.headers["content-type"] = "text/html; charset=utf-8"
 
   return page
 }
