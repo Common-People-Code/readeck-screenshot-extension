@@ -234,6 +234,13 @@ async function getPage() {
     return
   }
 
+  // Remove the content-type metadata
+  doc.querySelectorAll("head>meta[http-equiv]").forEach((e) => {
+    if (e.getAttribute("http-equiv").toLowerCase() == "content-type") {
+      e.remove()
+    }
+  })
+
   // Prepare the document by applying some readability filters.
   page.metadata = getArticleMetadata(document)
   page.title = page.metadata.title
@@ -278,7 +285,7 @@ async function getPage() {
     }
   })
 
-  page.content = new XMLSerializer().serializeToString(doc)
+  page.content = doc.documentElement.outerHTML
 
   // Collect image list
   Array.from(doc.images).forEach((x) => {
@@ -298,7 +305,13 @@ async function getPage() {
 
   // Collect page headers
   rsp = await rsp
-  page.headers = Object.fromEntries(rsp.headers)
+  page.headers = {}
+  for (let [k, v] of rsp.headers) {
+    k = k.toLowerCase()
+    page.headers[k.toLowerCase()] = v
+  }
+  // Always set the content-type encoding to utf-8
+  page.headers["content-type"] = "text/html; encoding=utf-8"
 
   return page
 }
