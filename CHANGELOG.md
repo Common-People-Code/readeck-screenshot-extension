@@ -1,5 +1,9 @@
 # Changlog
 
+## [1.2.4] - 2024-01-07
+### Fixed
+- Force content encoding to UTF-8 when sending the page's source
+
 ## [1.2.3] - 2024-01-05
 ### Fixed
 - Fixed a bug preventing sending a modified title
