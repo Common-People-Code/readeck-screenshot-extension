@@ -1,5 +1,9 @@
 # Changlog
 
+## [Unreleased]
+### Fixed
+- Removed upgrade-insecure-requests from default CSP
+
 ## [1.2.5] - 2026-01-07
 ### Fixed
 - Fixed a bug with UTF-8 forced encoding

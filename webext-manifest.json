@@ -16,6 +16,9 @@
     "scripts": ["dist/background.js"]
   },
   "content_scripts": [],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'"
+  },
   "action": {
     "default_title": "Readeck",
     "default_icon": {
