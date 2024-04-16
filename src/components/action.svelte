@@ -9,11 +9,16 @@
   import {writable} from "svelte/store"
   import browser from "webextension-polyfill"
 
-  import {loadSettings, logout, online, token, username} from "../lib/store"
+  import {loadSettings, logout, token, serverURL} from "../lib/store"
   import Login from "./login.svelte"
   import Save from "./save.svelte"
 
   const hasPermissions = writable()
+
+  let server = ""
+  serverURL.subscribe((value) => {
+    server = value
+  })
 
   onMount(async () => {
     hasPermissions.subscribe((value) => {
@@ -34,6 +39,12 @@
         origins: ["http://*/*", "https://*/*"],
       }),
     )
+  }
+
+  function navigateTo(evt) {
+    evt.preventDefault()
+    browser.tabs.create({url: evt.target.href})
+    window.close()
   }
 </script>
 
@@ -80,4 +91,14 @@
       <Save />
     {/if}
   </div>
+
+  {#if $token}
+    <div class="border-t-gray-200 border-t p-4 text-center">
+      <a
+        href="{server}"
+        on:click="{navigateTo}"
+        class="text-primary font-semibold hf:text-primary-dark"
+        >Go to your instance</a>
+    </div>
+  {/if}
 </div>
