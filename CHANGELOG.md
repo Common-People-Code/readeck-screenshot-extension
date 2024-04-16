@@ -1,13 +1,13 @@
 # Changlog
 
-## [Unreleased]
+## [1.2.6] - 2024-04-16
 ### Fixed
 - Removed upgrade-insecure-requests from default CSP
 
 ### Added
 - Added a link to the connected Readeck instance
 
-## [1.2.5] - 2026-01-07
+## [1.2.5] - 2024-01-07
 ### Fixed
 - Fixed a bug with UTF-8 forced encoding
 
