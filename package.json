@@ -9,7 +9,9 @@
   },
   "license": "GPL-3.0-only",
   "devDependencies": {
+    "boxicons": "^2.1.4",
     "cssnano": "^7.0.5",
+    "culori": "^4.0.1",
     "esbuild-svelte": "^0.8.1",
     "eslint": "^9.9.1",
     "eslint-config-prettier": "^9.1.0",

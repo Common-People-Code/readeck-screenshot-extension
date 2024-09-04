@@ -13,7 +13,7 @@ const gulpPostcss = require("gulp-postcss")
 const gulpRename = require("gulp-rename")
 
 const sveltePlugin = require("esbuild-svelte")
-
+const svgPlugin = require("./esbuild/esbuild-svg")
 const DEST = path.resolve("./addon")
 
 // REUSE-IgnoreStart
@@ -46,7 +46,12 @@ function js_bundle(done) {
           metafile: false,
           minifyIdentifiers: process.env.NODE_ENV == "production",
           minifyWhitespace: process.env.NODE_ENV == "production",
-          plugins: [sveltePlugin()],
+          plugins: [
+            sveltePlugin(),
+            svgPlugin({
+              customElement: true,
+            }),
+          ],
         }),
       )
       .pipe(gulpHeader("//" + LICENSE_HEADER.join("\n//") + "\n"))
@@ -59,6 +64,7 @@ function js_bundle(done) {
 function css_bundle() {
   const processors = [
     //
+    require("./src/ui/palettes.js"),
     require("postcss-import"),
     require("tailwindcss"),
   ]
