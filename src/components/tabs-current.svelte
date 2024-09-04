@@ -4,6 +4,8 @@
   // SPDX-License-Identifier: GPL-3.0-only
   "use strict"
 
+  import "boxicons/svg/solid/bxs-error.svg"
+
   import Labels from "./labels.svelte"
   import {connected} from "../lib/store"
   import {tabItems, States} from "../lib/tabs"
@@ -14,8 +16,6 @@
    * */
   // export let tabItem = undefined
   let pageTitle = ""
-  // let title = ""
-  // let labels = []
   export let id
   export let title
   export let labels
@@ -37,6 +37,17 @@
       if (!!$item.port) {
         $item.sendCommand("getTitle").then((r) => {
           $item.title = r.title
+        })
+      }
+    }
+  }
+
+  // Update page isArticle from content script
+  $: {
+    if ($item.isArticle === undefined) {
+      if (!!$item.port) {
+        $item.sendCommand("isArticle").then((r) => {
+          $item.isArticle = r
         })
       }
     }
@@ -76,6 +87,17 @@
     <button disabled="{disabled}" class="w-full btn" on:click="{save}"
       >Save this page</button>
   </div>
+
+  {#if !$item.isArticle}
+    <div
+      class="flex gap-1 p-1 items-start mt-6 bg-yellow-50 rounded border border-yellow-300 text-red-800">
+      <span class="fill-yellow-700"><icon-bxs-error></icon-bxs-error></span>
+      <p class="grow">
+        This page doesn't seem to be an article. You may try to save a selection
+        instead of the whole page if Readeck yields unexpected results.
+      </p>
+    </div>
+  {/if}
 
   <h2 class="m-6 text-center text-lg font-semibold">Welcome to Readeck!</h2>
   <p class="mb-4">This extension lets you save the current page to Readeck.</p>

@@ -50,6 +50,7 @@ export class TabItem {
     /** @type {int} */
     this.progress = 0
 
+    this.isArticle = undefined
     this.title = ""
     this.labels = []
   }
@@ -215,6 +216,7 @@ function createStore() {
         item.update((value) => {
           value.tab = tab
           value.title = ""
+          value.isArticle = undefined
           return value
         })
       }
