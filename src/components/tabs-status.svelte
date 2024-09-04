@@ -15,6 +15,7 @@
 
   let bookmarkLink
   let error
+  let closeTimeout
   let item
   $: item = $store
 
@@ -24,10 +25,14 @@
     }
   }
 
-  async function stop() {
+  function close() {
     $store.state = States.Initial
     bookmarkLink = undefined
     error = undefined
+    if (closeTimeout) {
+      clearTimeout(closeTimeout)
+      closeTimeout = undefined
+    }
   }
 
   async function save() {
@@ -40,11 +45,7 @@
       await checkBookmark(id)
 
       $store.state = States.Done
-
-      //XXX: need to be canceled when calling stop()
-      // setTimeout(() => {
-      //   $store.state = States.Initial
-      // }, 8000)
+      closeTimeout = setTimeout(close, 10000)
     } catch (e) {
       $store.state = States.Error
       error = e.message
@@ -155,14 +156,16 @@
         <p class="grow text-red-600 font-semibold">Error: {error}</p>
       {/if}
 
-      <button
-        type="button"
-        class="fill-gray-600 hf:fill-red-700"
-        on:click="{stop}">
-        <span class="h-4 w-4">
-          <icon-bxs-x-circle></icon-bxs-x-circle>
-        </span>
-      </button>
+      {#if item.state >= States.Done}
+        <button
+          type="button"
+          class="fill-gray-600 hf:fill-red-700"
+          on:click="{close}">
+          <span class="h-4 w-4">
+            <icon-bxs-x-circle></icon-bxs-x-circle>
+          </span>
+        </button>
+      {/if}
     </div>
     <Progress progress="{item.progress}"></Progress>
   </div>
