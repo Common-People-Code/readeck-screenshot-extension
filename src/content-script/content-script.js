@@ -80,27 +80,31 @@ function setupOverlay() {
  * @returns {Document} A copy of the current page's document
  */
 async function getDocument() {
-  setupOverlay()
+  // Load lazy images
+  document.body
+    .querySelectorAll("img[loading=lazy]")
+    .forEach((x) => x.removeAttribute("loading"))
 
   initialPosition = window.scrollY
+  setupOverlay()
+  try {
+    await scrollDocument((i) => {
+      // Progress is the initial progress (0%) until 50%.
+      try {
+        sendProgress(0 + parseInt(i * 0.5))
+      } catch (e) {
+        return
+      }
+    })
 
-  // document.body.appendChild(overlay)
-  await scrollDocument((i) => {
-    // Progress is the initial progress (0%) until 50%.
-    try {
-      sendProgress(0 + parseInt(i * 0.5))
-    } catch (e) {
+    if (overlay === null) {
       return
     }
-  })
-
-  if (overlay === null) {
-    return
+  } finally {
+    document.body.removeChild(overlay)
+    overlay = null
+    resetScroll()
   }
-
-  document.body.removeChild(overlay)
-  overlay = null
-  resetScroll()
 
   return document.cloneNode(true)
 }
