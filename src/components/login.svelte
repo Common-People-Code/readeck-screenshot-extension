@@ -69,7 +69,7 @@
       <input
         type="text"
         id="username"
-        class="w-full p-1 border rounded"
+        class="w-full form-input"
         bind:value="{username}" />
     </div>
     <div class="mb-2">
@@ -77,7 +77,7 @@
       <input
         type="password"
         id="password"
-        class="w-full p-1 border rounded"
+        class="w-full form-input"
         bind:value="{password}" />
     </div>
     <div class="mb-6">
@@ -85,15 +85,12 @@
       <input
         type="server"
         id="server"
-        class="w-full p-1 border rounded"
+        class="w-full form-input"
         bind:value="{server}" />
     </div>
 
     <div>
-      <button
-        type="submit"
-        class="w-full bg-primary hover:bg-primary-dark text-white font-semibold p-2 text-base rounded"
-        >Login</button>
+      <button type="submit" class="w-full btn">Login</button>
     </div>
   </form>
 </div>

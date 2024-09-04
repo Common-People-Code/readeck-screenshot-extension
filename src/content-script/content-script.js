@@ -4,7 +4,7 @@
 
 "use strict"
 import browser from "webextension-polyfill"
-import {getArticleMetadata} from "./lib/metadata"
+import {getArticleMetadata} from "./metadata"
 
 const port = browser.runtime.connect({name: "readeck-cs"})
 const rxSrcsetURL = /\s*([^,]\S*[^,](?:\s+[^,]+)?)\s*(?:,|$)/g
@@ -136,7 +136,7 @@ async function scrollDocument(stepFn) {
 
     window.scroll({top: start})
     await new Promise((resolve) => {
-      setTimeout(() => resolve(), 50)
+      setTimeout(() => resolve(), 30)
     })
     curStep++
     stepFn(parseInt(100 * Math.min(1, curStep / numStep)))
@@ -367,6 +367,9 @@ port.onMessage.addListener(async (m) => {
   let result = {}
   try {
     switch (m.name) {
+      case "getTitle":
+        result = {title: getArticleMetadata(document).title}
+        break
       case "getPage":
         try {
           result = await getPage()
@@ -386,4 +389,7 @@ port.onDisconnect.addListener(() => {
     document.body.removeChild(overlay)
     overlay = null
   }
+  console.debug("Readeck: disconnected")
 })
+
+console.debug("Readeck: connected")

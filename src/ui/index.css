@@ -102,4 +102,16 @@ body {
   input:focus {
     @apply outline-offset-0 ring-0;
   }
+
+  .btn {
+    @apply p-2 rounded bg-primary text-white text-base font-semibold;
+    @apply enabled:hf:bg-primary-dark;
+    @apply disabled:bg-opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .form-input {
+    @apply p-2 rounded border bg-gray-light text-gray-dark;
+    @apply enabled:hf:border-primary;
+    @apply disabled:text-gray-300 disabled:cursor-not-allowed disabled:hf:border-inherit;
+  }
 }

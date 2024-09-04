@@ -5,25 +5,36 @@
 
   "use strict"
 
+  import browser from "webextension-polyfill"
   import {onMount} from "svelte"
   import {writable} from "svelte/store"
-  import browser from "webextension-polyfill"
 
-  import {loadSettings, logout, token, serverURL} from "../lib/store"
+  import {
+    loadSettings,
+    loadProfile,
+    logout,
+    serverURL,
+    token,
+    username,
+    connected,
+  } from "../lib/store"
+  import {navigateTo} from "../lib/tabs"
   import Login from "./login.svelte"
-  import Save from "./save.svelte"
+  import Main from "./main.svelte"
 
   const hasPermissions = writable()
 
-  let server = ""
-  serverURL.subscribe((value) => {
-    server = value
-  })
+  $: server = $serverURL
+  $: domain = ((x) => {
+    const u = new URL(x)
+    return u.host
+  })($serverURL)
 
   onMount(async () => {
     hasPermissions.subscribe((value) => {
       if (value) {
         loadSettings()
+        loadProfile()
       }
     })
     hasPermissions.set(
@@ -40,32 +51,10 @@
       }),
     )
   }
-
-  function navigateTo(evt) {
-    evt.preventDefault()
-    browser.tabs.create({url: evt.target.href})
-    window.close()
-  }
 </script>
 
-<div class="h-full flex flex-col bg-gray-50">
-  <div class="border-b p-4 flex items-center gap-2 bg-gray-100">
-    <div class="flex-grow inline-flex gap-2">
-      <img src="./logo.svg" alt="" width="24" height="24" />
-      <h1 class="font-bold text-xl">Readeck</h1>
-    </div>
-    {#if $token}
-      <span>
-        <button
-          class="font-semibold bg-gray-200 hf:bg-gray-300 px-2 py-1 rounded"
-          on:click="{logout}">
-          Logout
-        </button>
-      </span>
-    {/if}
-  </div>
-
-  <div class="min-h-[200px] grow px-4 py-8 flex flex-col place-content-center">
+<div class="h-screen flex flex-col bg-gray-50 text-app-fg">
+  <div class="grow overflow-y-auto px-3 py-4 flex flex-col place-content-start">
     {#if !$hasPermissions}
       <p class="mb-4">
         Readeck needs your permission to access data remotely on any website,
@@ -85,20 +74,39 @@
         class="w-full bg-primary hover:bg-primary-dark text-white font-semibold p-2 text-base rounded"
         >Grant Permissions</button>
     {:else if !$token}
-      <!-- If there's not configured token, the user must log-in -->
+      <!-- If there's no configured token, the user must log-in -->
       <Login />
     {:else}
-      <Save />
+      <Main />
     {/if}
   </div>
 
   {#if $token}
-    <div class="border-t-gray-200 border-t p-4 text-center">
-      <a
-        href="{server}"
-        on:click="{navigateTo}"
-        class="text-primary font-semibold hf:text-primary-dark"
-        >Go to your instance</a>
+    <div
+      class="border-t-gray-200 bg-gray-100 border-t px-3 py-4 flex gap-2 items-center">
+      {#if $connected}
+        <span class="grow">
+          Connected as <strong>{$username}</strong> on
+          <a
+            href="{server}"
+            on:click="{navigateTo}"
+            class="text-primary font-semibold hf:text-primary-dark">{domain}</a>
+        </span>
+      {:else}
+        <span class="grow">
+          Your are not connected to <a
+            href="{server}"
+            on:click="{navigateTo}"
+            class="text-primary font-semibold hf:text-primary-dark">{domain}</a>
+        </span>
+      {/if}
+      <span>
+        <button
+          class="font-semibold bg-gray-200 hf:bg-gray-300 px-2 py-1 rounded"
+          on:click="{logout}">
+          Logout
+        </button>
+      </span>
     </div>
   {/if}
 </div>

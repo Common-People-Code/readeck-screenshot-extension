@@ -4,7 +4,7 @@
 
 "use strict"
 import browser from "webextension-polyfill"
-import {writable, get} from "svelte/store"
+import {writable, get, derived} from "svelte/store"
 
 import {checkUser, deleteToken} from "./readeck-api"
 
@@ -13,7 +13,11 @@ export const token = writable(null)
 export const tokenID = writable(null)
 export const username = writable(null)
 export const online = writable(false)
-export const noConfirmSave = writable(false)
+
+export const connected = derived(
+  [online, username],
+  ([$online, $username]) => $online && !!$username,
+)
 
 /**
  * loadSettings retrieves Readeck settings from the extension
@@ -33,12 +37,6 @@ async function loadSettings() {
   if (r.settings.token) {
     token.set(r.settings.token)
   }
-  if (r.settings.noConfirmSave !== undefined) {
-    noConfirmSave.set(r.settings.noConfirmSave)
-  }
-  noConfirmSave.subscribe(async () => {
-    await saveSettings()
-  })
 }
 
 /**
@@ -51,7 +49,6 @@ async function saveSettings() {
     settings: {
       serverURL: get(serverURL),
       token: get(token),
-      noConfirmSave: get(noConfirmSave),
     },
   })
 }
