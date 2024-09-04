@@ -5,7 +5,7 @@
 "use strict"
 import browser from "webextension-polyfill"
 import {getArticleMetadata} from "./metadata"
-import {isProbablyReaderable, shouldCheckURI} from "./readable"
+import {isArticle} from "./readable"
 
 const port = browser.runtime.connect({name: "readeck-cs"})
 const rxSrcsetURL = /\s*([^,]\S*[^,](?:\s+[^,]+)?)\s*(?:,|$)/g
@@ -376,12 +376,7 @@ port.onMessage.addListener(async (m) => {
         result = {title: getArticleMetadata(document).title}
         break
       case "isArticle":
-        result = shouldCheckURI(document.location)
-        if (result) {
-          result = isProbablyReaderable(document, (node) => {
-            return node.clientHeight > 0 && node.clientWidth > 0
-          })
-        }
+        result = isArticle(document)
         break
       case "getPage":
         try {
@@ -402,7 +397,4 @@ port.onDisconnect.addListener(() => {
     document.body.removeChild(overlay)
     overlay = null
   }
-  console.debug("Readeck: disconnected")
 })
-
-console.debug("Readeck: connected")

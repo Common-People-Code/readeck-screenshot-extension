@@ -27,34 +27,61 @@ const blockedHosts = [
 ]
 
 /**
- * shouldCheckURI returns true if the URL can be checked for reader mode.
- * source: https://github.com/mozilla/gecko-dev/blob/master/toolkit/components/reader/Readerable.js
+ * isArticle returns the result of isProbablyReaderable after performing some checks
+ * on the document or its URL.
  *
- * @param {URL} uri
+ * Partialy based on Firefox code:
+ * https://github.com/mozilla/gecko-dev/blob/master/toolkit/components/reader/Readerable.js
+ *
+ * @param {Document} uri
  * @returns {bool}
  */
-export function shouldCheckURI(uri) {
-  if (!["http:", "https:"].includes(uri.protocol)) {
+export function isArticle(doc) {
+  // Don't check non HTML documents
+  if (!(doc instanceof HTMLDocument)) {
     return false
   }
 
-  if (uri.pathname == "/") {
+  const {protocol, host, pathname} = doc.location
+
+  // Non http(s) is not an article
+  if (!["http:", "https:"].includes(protocol)) {
     return false
   }
 
-  if (blockedHosts.some((h) => uri.host.endsWith(h))) {
-    // Allow github on non-project pages
-    if (
-      uri.host == "github.com" &&
-      !uri.pathname.includes("/projects") &&
-      !uri.pathname.includes("/issues")
-    ) {
-      return true
+  if (pathname == "/") {
+    return false
+  }
+
+  const trimedHost = host.replace(/^www\./, "")
+  if (blockedHosts.some((h) => trimedHost.endsWith(h))) {
+    switch (trimedHost) {
+      case "github.com":
+        // Allow github on non-project pages
+        if (pathname.includes("/projects") || pathname.includes("/issues")) {
+          return false
+        }
+        break
+      case "reddit.com":
+        // A reddit post is ok
+        if (pathname.includes("/comments/")) {
+          return true
+        }
+        return false
+      case "youtube.com":
+        // Youtube videos are seen as articles
+        if (pathname.startsWith("/watch")) {
+          return true
+        }
+        break
+      default:
+        return false
     }
-    return false
   }
 
-  return true
+  return isProbablyReaderable(doc, (node) => {
+    return node.clientHeight > 0 && node.clientWidth > 0
+  })
 }
 
 function isNodeVisible(node) {
@@ -79,11 +106,7 @@ function isNodeVisible(node) {
  * @param {Function} [options.visibilityChecker=isNodeVisible] The function used to determine if a node is visible.
  * @return {boolean} Whether or not we suspect Readability.parse() will suceeed at returning an article object.
  */
-export function isProbablyReaderable(doc, options = {}) {
-  if (!(doc instanceof HTMLDocument)) {
-    return false
-  }
-
+function isProbablyReaderable(doc, options = {}) {
   // For backward compatibility reasons 'options' can either be a configuration object or the function used
   // to determine if a node is visible.
   if (typeof options == "function") {
