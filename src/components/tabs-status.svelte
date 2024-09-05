@@ -131,7 +131,10 @@
 </script>
 
 {#if item.state > States.Initial}
-  <div class="mb-2 border rounded">
+  <div
+    class="mb-2 border rounded {item.state == States.Done
+      ? 'bg-green-100'
+      : ''} {item.state == States.Error ? 'bg-red-100' : ''}">
     <div class="p-2 flex gap-2 items-center">
       {#if item.state != States.Error}
         <p class="grow truncate">

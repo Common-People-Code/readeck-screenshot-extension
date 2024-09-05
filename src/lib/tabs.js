@@ -136,7 +136,7 @@ export class TabItem {
 
     this.port = await new Promise(async (resolve) => {
       const onConnect = (p) => {
-        if (p.sender.tab?.id == tabId) {
+        if (p.sender.tab && p.sender.tab.id == tabId) {
           resolve(p)
         }
       }

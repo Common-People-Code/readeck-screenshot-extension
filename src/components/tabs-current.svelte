@@ -83,14 +83,9 @@
     <Labels disabled="{disabled}" bind:labels="{labels}" />
   </div>
 
-  <div class="flex flex-col gap-2">
-    <button disabled="{disabled}" class="w-full btn" on:click="{save}"
-      >Save this page</button>
-  </div>
-
   {#if !$item.isArticle}
     <div
-      class="flex gap-1 p-1 items-start mt-6 bg-yellow-50 rounded border border-yellow-300 text-red-800">
+      class="flex gap-1 p-1 items-start my-6 bg-yellow-50 rounded border border-yellow-300 text-red-800">
       <span class="fill-yellow-700"><icon-bxs-error></icon-bxs-error></span>
       <p class="grow">
         This page doesn't seem to be an article. You may try to save a selection
@@ -99,10 +94,10 @@
     </div>
   {/if}
 
-  <h2 class="m-6 text-center text-lg font-semibold">Welcome to Readeck!</h2>
-  <p class="mb-4">This extension lets you save the current page to Readeck.</p>
+  <button disabled="{disabled}" class="w-full btn" on:click="{save}"
+    >Save this page</button>
 
-  <div class="mb-4">
+  <div class="my-4">
     <h2 class="font-semibold text-base">Save the whole page</h2>
     <p>
       Click on the button above to retrieve and save the whole page to Readeck.

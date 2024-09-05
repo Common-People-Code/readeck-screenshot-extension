@@ -53,7 +53,7 @@
   }
 </script>
 
-<div class="h-screen flex flex-col bg-gray-50 text-app-fg">
+<div class="h-screen flex flex-col bg-app-bg text-app-fg text-sm">
   <div class="grow overflow-y-auto px-3 py-4 flex flex-col place-content-start">
     {#if !$hasPermissions}
       <p class="mb-4">
