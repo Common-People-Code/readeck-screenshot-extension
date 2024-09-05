@@ -193,3 +193,7 @@ browser.runtime.onMessage.addListener(async (message) => {
       return await fetchResource(message.url)
   }
 })
+
+browser.action.onClicked.addListener(() => {
+  browser.sidebarAction.toggle()
+})

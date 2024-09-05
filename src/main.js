@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 "use strict"
 
-import Action from "./components/action.svelte"
+import App from "./components/app.svelte"
 
-new Action({
+new App({
   target: document.getElementById("app"),
 })

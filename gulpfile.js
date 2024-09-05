@@ -13,7 +13,7 @@ const gulpPostcss = require("gulp-postcss")
 const gulpRename = require("gulp-rename")
 
 const sveltePlugin = require("esbuild-svelte")
-
+const svgPlugin = require("./esbuild/esbuild-svg")
 const DEST = path.resolve("./addon")
 
 // REUSE-IgnoreStart
@@ -29,7 +29,7 @@ function js_bundle(done) {
     //
     "src/main.js",
     "src/background.js",
-    "src/content-script.js",
+    "src/content-script/content-script.js",
   ]
 
   files.map((x) => {
@@ -46,7 +46,12 @@ function js_bundle(done) {
           metafile: false,
           minifyIdentifiers: process.env.NODE_ENV == "production",
           minifyWhitespace: process.env.NODE_ENV == "production",
-          plugins: [sveltePlugin()],
+          plugins: [
+            sveltePlugin(),
+            svgPlugin({
+              customElement: true,
+            }),
+          ],
         }),
       )
       .pipe(gulpHeader("//" + LICENSE_HEADER.join("\n//") + "\n"))
@@ -59,6 +64,7 @@ function js_bundle(done) {
 function css_bundle() {
   const processors = [
     //
+    require("./src/ui/palettes.js"),
     require("postcss-import"),
     require("tailwindcss"),
   ]
@@ -74,20 +80,10 @@ function css_bundle() {
 }
 
 function write_manifest(done) {
-  let pkg = require("./package.json")
-  let manifest = require("./webext-manifest.json")
-  manifest.version = pkg.version
-  manifest.description = pkg.description
-  manifest.author = `${pkg.author.name} <${pkg.author.email}>`
-
-  if (process.env.TARGET_BROWSER == "chrome") {
-    manifest.background = {
-      service_worker: manifest.background.scripts[0],
-    }
-  }
+  delete require.cache[require.resolve("./webext-manifest.js")]
+  let manifest = require("./webext-manifest.js")(process.env.TARGET_BROWSER)
 
   let dest = path.join(DEST, "manifest.json")
-
   fs.writeFile(dest, JSON.stringify(manifest, null, "  ") + "\n", done)
 }
 
@@ -96,10 +92,10 @@ function watch_js() {
     [
       //
       "addon/action/*",
-      "webext-manifest.json",
+      "webext-manifest.js",
       "src/**/*",
     ],
-    gulp.series(js_bundle),
+    gulp.series(js_bundle, write_manifest),
   )
 }
 

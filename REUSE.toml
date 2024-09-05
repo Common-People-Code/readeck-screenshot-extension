@@ -1,0 +1,28 @@
+version = 1
+
+[[annotations]]
+path = [
+    "CHANGELOG.md",
+    "README.md",
+    "addon/**.png",
+    "addon/**.svg",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2023 Olivier Meunier <olivier@neokraft.net>"
+SPDX-License-Identifier = "GPL-3.0-only"
+
+[[annotations]]
+path = [
+    ".gitignore",
+    ".eslintrc.js",
+    ".prettierrc",
+    "package.json",
+    "package-lock.json",
+    "webext-manifest.json",
+    "addon/manifest.json",
+    "REUSE.toml",
+    "screenshots/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2023 Olivier Meunier <olivier@neokraft.net>"
+SPDX-License-Identifier = "CC0-1.0"

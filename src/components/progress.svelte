@@ -12,10 +12,7 @@
   let p
 </script>
 
-<div class="w-full rounded-full bg-gray-400">
-  <div
-    bind:this="{p}"
-    class="h-4 rounded-full bg-yellow-500"
-    style:width="{progress}%">
+<div class="w-full bg-gray-400">
+  <div bind:this="{p}" class="h-2 bg-yellow-500" style:width="{progress}%">
   </div>
 </div>

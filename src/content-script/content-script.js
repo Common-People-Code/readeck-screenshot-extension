@@ -4,7 +4,8 @@
 
 "use strict"
 import browser from "webextension-polyfill"
-import {getArticleMetadata} from "./lib/metadata"
+import {getArticleMetadata} from "./metadata"
+import {isArticle} from "./readable"
 
 const port = browser.runtime.connect({name: "readeck-cs"})
 const rxSrcsetURL = /\s*([^,]\S*[^,](?:\s+[^,]+)?)\s*(?:,|$)/g
@@ -79,27 +80,31 @@ function setupOverlay() {
  * @returns {Document} A copy of the current page's document
  */
 async function getDocument() {
-  setupOverlay()
+  // Load lazy images
+  document.body
+    .querySelectorAll("img[loading=lazy]")
+    .forEach((x) => x.removeAttribute("loading"))
 
   initialPosition = window.scrollY
+  setupOverlay()
+  try {
+    await scrollDocument((i) => {
+      // Progress is the initial progress (0%) until 50%.
+      try {
+        sendProgress(0 + parseInt(i * 0.5))
+      } catch (e) {
+        return
+      }
+    })
 
-  // document.body.appendChild(overlay)
-  await scrollDocument((i) => {
-    // Progress is the initial progress (0%) until 50%.
-    try {
-      sendProgress(0 + parseInt(i * 0.5))
-    } catch (e) {
+    if (overlay === null) {
       return
     }
-  })
-
-  if (overlay === null) {
-    return
+  } finally {
+    document.body.removeChild(overlay)
+    overlay = null
+    resetScroll()
   }
-
-  document.body.removeChild(overlay)
-  overlay = null
-  resetScroll()
 
   return document.cloneNode(true)
 }
@@ -136,7 +141,7 @@ async function scrollDocument(stepFn) {
 
     window.scroll({top: start})
     await new Promise((resolve) => {
-      setTimeout(() => resolve(), 50)
+      setTimeout(() => resolve(), 30)
     })
     curStep++
     stepFn(parseInt(100 * Math.min(1, curStep / numStep)))
@@ -367,6 +372,12 @@ port.onMessage.addListener(async (m) => {
   let result = {}
   try {
     switch (m.name) {
+      case "getTitle":
+        result = {title: getArticleMetadata(document).title}
+        break
+      case "isArticle":
+        result = isArticle(document)
+        break
       case "getPage":
         try {
           result = await getPage()

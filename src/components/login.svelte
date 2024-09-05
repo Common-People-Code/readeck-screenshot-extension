@@ -51,10 +51,8 @@
 </script>
 
 <div>
-  <p class="mb-4">
-    Welcome to Readeck!<br />
-    Please log-in to your Readeck server.
-  </p>
+  <h2 class="mb-2 text-lg font-semibold">Welcome to Readeck!</h2>
+  <p class="mb-4">Please log-in to your Readeck server.</p>
 
   {#if error}
     <div class="p-2 bg-red-100 border border-red-800 text-red-800 rounded-md">
@@ -69,7 +67,7 @@
       <input
         type="text"
         id="username"
-        class="w-full p-1 border rounded"
+        class="w-full form-input"
         bind:value="{username}" />
     </div>
     <div class="mb-2">
@@ -77,7 +75,7 @@
       <input
         type="password"
         id="password"
-        class="w-full p-1 border rounded"
+        class="w-full form-input"
         bind:value="{password}" />
     </div>
     <div class="mb-6">
@@ -85,15 +83,12 @@
       <input
         type="server"
         id="server"
-        class="w-full p-1 border rounded"
+        class="w-full form-input"
         bind:value="{server}" />
     </div>
 
     <div>
-      <button
-        type="submit"
-        class="w-full bg-primary hover:bg-primary-dark text-white font-semibold p-2 text-base rounded"
-        >Login</button>
+      <button type="submit" class="w-full btn">Login</button>
     </div>
   </form>
 </div>
