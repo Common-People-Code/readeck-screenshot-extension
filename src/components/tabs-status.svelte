@@ -68,7 +68,9 @@
       })
 
       // Load page
-      return await $store.sendCommand("getPage")
+      const page = await $store.sendCommand("getPage")
+      page.isImage = $store.isImage
+      return page
     } catch (e) {
       console.error("readeck - loading page", e)
       throw new Error("Cannot load page")

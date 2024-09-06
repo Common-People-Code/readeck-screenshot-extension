@@ -9,6 +9,7 @@
   import Labels from "./labels.svelte"
   import {connected} from "../lib/store"
   import {tabItems, States} from "../lib/tabs"
+  import {allowedTypes} from "../consts"
 
   let pageTitle = ""
   export let id
@@ -31,12 +32,14 @@
     if (!$item.title) {
       if (!!$item.port) {
         $item.sendCommand("getInfo").then((r) => {
-          $item.title = r.title
-          $item.contentType = r.contentType
+          item.update((v) => v.setInfo(r))
         })
       }
     }
   }
+
+  // Only allowed types can be saved
+  $: $item.canSave = allowedTypes.includes($item.contentType)
 
   // Update page isArticle from content script
   $: {

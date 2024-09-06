@@ -6,6 +6,8 @@
 import browser from "webextension-polyfill"
 import {writable, get} from "svelte/store"
 
+import {imageTypes} from "../consts"
+
 /** writable store with the current tab ID */
 export const currentId = writable()
 
@@ -51,6 +53,7 @@ export class TabItem {
     this.progress = 0
 
     this.isArticle = undefined
+    this.isImage = false
     this.contentType = ""
     this.title = ""
     this.labels = []
@@ -103,6 +106,35 @@ export class TabItem {
       port.onMessage.addListener(onMessage)
       port.postMessage(message)
     })
+  }
+
+  /**
+   * setInfo (re)sets the tab information. It clears some information that
+   * would be updated later when the component catches changes.
+   *
+   * @param {*} info
+   * @returns {TabItem}
+   */
+  setInfo(info) {
+    this.title = ""
+    this.contentType = ""
+    this.isArticle = undefined
+    this.isImage = false
+
+    if (!info) {
+      return this
+    }
+
+    this.contentType = info.contentType
+    this.title = info.title
+
+    if (imageTypes.includes(this.contentType)) {
+      this.isImage = true
+      this.title = new URL(this.tab.url).pathname.split("/").slice(-1)[0]
+      this.title = this.title.replace(/\.(.*)$/, "").replace(/[_-]+/g, " ")
+    }
+
+    return this
   }
 
   /**
@@ -216,9 +248,7 @@ function createStore() {
         // Otherwise, update the linked tab
         item.update((value) => {
           value.tab = tab
-          value.title = ""
-          value.contentType = ""
-          value.isArticle = undefined
+          value.setInfo()
           return value
         })
       }
