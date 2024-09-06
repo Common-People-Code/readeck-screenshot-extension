@@ -89,9 +89,9 @@ async function getDocument() {
   setupOverlay()
   try {
     await scrollDocument((i) => {
-      // Progress is the initial progress (0%) until 50%.
+      // Progress is the initial progress (0%) until 90%.
       try {
-        sendProgress(0 + parseInt(i * 0.5))
+        sendProgress(0 + parseInt(i * 0.9))
       } catch (e) {
         return
       }
@@ -180,7 +180,7 @@ function getSelection() {
     section.appendChild(container)
   }
 
-  sendProgress(50)
+  sendProgress(90)
   cleanupDocument(doc)
   return doc
 }
@@ -372,8 +372,11 @@ port.onMessage.addListener(async (m) => {
   let result = {}
   try {
     switch (m.name) {
-      case "getTitle":
-        result = {title: getArticleMetadata(document).title}
+      case "getInfo":
+        result = {
+          contentType: document.contentType,
+          title: getArticleMetadata(document).title,
+        }
         break
       case "isArticle":
         result = isArticle(document)

@@ -10,11 +10,6 @@
   import {connected} from "../lib/store"
   import {tabItems, States} from "../lib/tabs"
 
-  /**
-   * @typedef { import("../lib/tab-item").TabItem } TabItem
-   * @type {TabItem}
-   * */
-  // export let tabItem = undefined
   let pageTitle = ""
   export let id
   export let title
@@ -35,8 +30,9 @@
   $: {
     if (!$item.title) {
       if (!!$item.port) {
-        $item.sendCommand("getTitle").then((r) => {
+        $item.sendCommand("getInfo").then((r) => {
           $item.title = r.title
+          $item.contentType = r.contentType
         })
       }
     }
