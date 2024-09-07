@@ -90,7 +90,7 @@ async function deleteToken() {
  * @param {*} resources
  * @returns
  */
-async function savePage(page, resources) {
+async function savePage(page) {
   return await browser.runtime.sendMessage({
     type: "save-page",
     serverURL: get(serverURL),
@@ -103,7 +103,6 @@ async function savePage(page, resources) {
       },
     },
     page,
-    resources,
   })
 }
 

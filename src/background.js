@@ -72,10 +72,9 @@ async function readeckApiCall(url, params) {
  * @param {string} url URL
  * @param {Object} params fetch parameters
  * @param {Object} page page information
- * @param {array} resources resource list
  * @returns {Promise<apiResult>} simplified response
  */
-async function savePage(url, params, page, resources) {
+async function savePage(url, params, page) {
   const form = new FormData()
   form.append("url", page.url)
   form.append("title", page.title)
@@ -90,6 +89,16 @@ async function savePage(url, params, page, resources) {
     }
   }
 
+  if (page.isImage) {
+    // If the document is an image, we fetch it and replace its body and headers with
+    // the request result. We then ensure the prefetch list is empty even though it
+    // doesn't matter much.
+    const rsp = await fetchResource(page.url)
+    page.content = await rsp.body
+    page.headers = rsp.headers
+    page.prefetch = []
+  }
+
   // Add main resource (the page)
   form.append(
     "resource",
@@ -100,17 +109,26 @@ async function savePage(url, params, page, resources) {
     ]),
   )
 
-  resources.forEach((x) => {
-    const b = base64ToArrayBuffer(x.body)
-    form.append(
-      "resource",
-      new Blob([
-        JSON.stringify({url: x.url, headers: x.headers}),
-        "\n",
-        new Blob([b.buffer]),
-      ]),
-    )
-  })
+  // Add other resources, if any
+  await Promise.all(
+    page.prefetch.map((x) =>
+      (async () => {
+        try {
+          const rsp = await fetchResource(x)
+          form.append(
+            "resource",
+            new Blob([
+              JSON.stringify({url: rsp.url, headers: rsp.headers}),
+              "\n",
+              rsp.body,
+            ]),
+          )
+        } catch (e) {
+          console.error(e)
+        }
+      })(),
+    ),
+  )
 
   return await readeckApiCall(url, {
     ...params,
@@ -136,43 +154,12 @@ async function fetchResource(src) {
   clearTimeout(id)
 
   let headers = Object.fromEntries(rsp.headers.entries())
-  const body = await rsp.arrayBuffer()
 
   return {
     url: src,
     headers,
-    body: arrayBufferToBase64(body),
+    body: await rsp.blob(),
   }
-}
-
-/**
- * arrayBufferToBase64 converts an ArrayBuffer to a base64 string.
- *
- * @param {ArrayBuffer} buffer input buffer
- * @returns {string} base64 encoded value
- */
-function arrayBufferToBase64(buffer) {
-  const byteNumbers = new Uint8Array(buffer)
-  let byteCharacters = ""
-  for (let i = 0; i < byteNumbers.byteLength; i++) {
-    byteCharacters += String.fromCharCode(byteNumbers[i])
-  }
-  return btoa(byteCharacters)
-}
-
-/**
- * base64ToArrayBuffer converts a base64 string to an ArrayBuffer
- *
- * @param {string} data base64 input string
- * @returns {ArrayBuffer} decoded buffer
- */
-function base64ToArrayBuffer(data) {
-  const byteCharacters = atob(data)
-  const byteNumbers = new Array(byteCharacters.length)
-  for (let i = 0; i < byteCharacters.length; i++) {
-    byteNumbers[i] = byteCharacters.charCodeAt(i)
-  }
-  return new Uint8Array(byteNumbers)
 }
 
 browser.runtime.onMessage.addListener(async (message) => {
@@ -183,14 +170,7 @@ browser.runtime.onMessage.addListener(async (message) => {
       return await readeckApiCall(url.toString(), message.params)
     case "save-page":
       url = new URL(message.path, message.serverURL)
-      return await savePage(
-        url.toString(),
-        message.params,
-        message.page,
-        message.resources,
-      )
-    case "fetch-resource":
-      return await fetchResource(message.url)
+      return await savePage(url.toString(), message.params, message.page)
   }
 })
 

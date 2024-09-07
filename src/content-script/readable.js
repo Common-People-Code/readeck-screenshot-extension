@@ -7,6 +7,8 @@
  * available at: http://code.google.com/p/arc90labs-readability
  */
 
+import {imageTypes} from "../consts"
+
 var REGEXPS = {
   // NOTE: These two regular expressions are duplicated in
   // Readability.js. Please keep both copies in sync.
@@ -33,10 +35,14 @@ const blockedHosts = [
  * Partialy based on Firefox code:
  * https://github.com/mozilla/gecko-dev/blob/master/toolkit/components/reader/Readerable.js
  *
- * @param {Document} uri
+ * @param {Document} doc
  * @returns {bool}
  */
 export function isArticle(doc) {
+  if (imageTypes.includes(doc.contentType)) {
+    return true
+  }
+
   // Don't check non HTML documents
   if (!(doc instanceof HTMLDocument)) {
     return false

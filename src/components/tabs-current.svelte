@@ -9,12 +9,8 @@
   import Labels from "./labels.svelte"
   import {connected} from "../lib/store"
   import {tabItems, States} from "../lib/tabs"
+  import {allowedTypes} from "../consts"
 
-  /**
-   * @typedef { import("../lib/tab-item").TabItem } TabItem
-   * @type {TabItem}
-   * */
-  // export let tabItem = undefined
   let pageTitle = ""
   export let id
   export let title
@@ -35,12 +31,15 @@
   $: {
     if (!$item.title) {
       if (!!$item.port) {
-        $item.sendCommand("getTitle").then((r) => {
-          $item.title = r.title
+        $item.sendCommand("getInfo").then((r) => {
+          item.update((v) => v.setInfo(r))
         })
       }
     }
   }
+
+  // Only allowed types can be saved
+  $: $item.canSave = allowedTypes.includes($item.contentType)
 
   // Update page isArticle from content script
   $: {

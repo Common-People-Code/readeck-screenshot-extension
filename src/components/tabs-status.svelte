@@ -37,19 +37,23 @@
 
   async function save() {
     try {
-      const {page, resources} = await loadPage()
+      const page = await loadPage()
+      $store.state = States.Ready
       page.title = $store.title
       page.labels = $store.labels
 
-      const id = await saveToReadeck({page, resources})
+      const id = await saveToReadeck(page)
       await checkBookmark(id)
 
       $store.state = States.Done
       closeTimeout = setTimeout(close, 10000)
     } catch (e) {
+      console.error(e)
       $store.state = States.Error
       error = e.message
       return
+    } finally {
+      $store.progress = 100
     }
   }
 
@@ -65,42 +69,17 @@
 
       // Load page
       const page = await $store.sendCommand("getPage")
-
-      // Load resources
-      let resources = []
-      if (page.prefetch.length > 0) {
-        let counter = 0
-        resources = (
-          await Promise.all(
-            page.prefetch.map(async (x) => {
-              try {
-                return await browser.runtime.sendMessage({
-                  type: "fetch-resource",
-                  url: x,
-                })
-              } catch (e) {
-                return null
-              } finally {
-                counter++
-                $store.progress =
-                  50 + parseInt(50 * (counter / page.prefetch.length))
-              }
-            }),
-          )
-        ).filter((x) => x !== null)
-      }
-
-      $store.state = States.Ready
-      return {page, resources}
+      page.isImage = $store.isImage
+      return page
     } catch (e) {
       console.error("readeck - loading page", e)
       throw new Error("Cannot load page")
     }
   }
 
-  async function saveToReadeck({page, resources}) {
+  async function saveToReadeck(page) {
     $store.state = States.Saving
-    const rsp = await savePage(page, resources)
+    const rsp = await savePage(page)
     if (rsp.error) {
       throw new Error(rsp.error)
     }
@@ -113,6 +92,7 @@
       throw new Error(rsp.error)
     }
 
+    $store.progress += 2
     if (rsp.json.loaded) {
       bookmarkLink = new URL(
         `bookmarks/${rsp.headers["bookmark-id"]}`,
@@ -170,6 +150,6 @@
         </button>
       {/if}
     </div>
-    <Progress progress="{item.progress}"></Progress>
+    <Progress progress="{Math.min(100, item.progress)}"></Progress>
   </div>
 {/if}
