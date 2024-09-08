@@ -97,10 +97,8 @@
     >Save this page</button>
 
   <div class="my-4">
-    <h2 class="font-semibold text-base">Save the whole page</h2>
-    <p>
-      Click on the button above to retrieve and save the whole page to Readeck.
-    </p>
+    <h2 class="font-semibold text-base">Save the entire page</h2>
+    <p>Click on the button above to retrieve and save this page to Readeck.</p>
   </div>
 
   <div class="mb-8">
