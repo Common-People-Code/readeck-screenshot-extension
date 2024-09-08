@@ -85,6 +85,15 @@ export function isArticle(doc) {
     }
   }
 
+  // Some other not blocked hosts
+  switch (trimedHost) {
+    case "ted.com":
+      if (pathname.startsWith("/talks/")) {
+        return true
+      }
+      break
+  }
+
   return isProbablyReaderable(doc, (node) => {
     return node.clientHeight > 0 && node.clientWidth > 0
   })
