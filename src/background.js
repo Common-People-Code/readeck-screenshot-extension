@@ -115,6 +115,12 @@ async function savePage(url, params, page) {
       (async () => {
         try {
           const rsp = await fetchResource(x)
+
+          // Only keep 2xx responses
+          if (((rsp.status / 100) | 0) != 2) {
+            return
+          }
+
           form.append(
             "resource",
             new Blob([
@@ -156,6 +162,7 @@ async function fetchResource(src) {
   let headers = Object.fromEntries(rsp.headers.entries())
 
   return {
+    status: rsp.status,
     url: src,
     headers,
     body: await rsp.blob(),

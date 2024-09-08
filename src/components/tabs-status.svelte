@@ -101,10 +101,14 @@
       return
     }
 
-    await new Promise((resolve) => {
+    await new Promise((resolve, reject) => {
       setTimeout(async () => {
-        await checkBookmark(id)
-        resolve()
+        try {
+          await checkBookmark(id)
+          resolve()
+        } catch (e) {
+          reject(e)
+        }
       }, 1000)
     })
   }
