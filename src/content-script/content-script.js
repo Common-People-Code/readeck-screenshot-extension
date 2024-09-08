@@ -11,7 +11,6 @@ const port = browser.runtime.connect({name: "readeck-cs"})
 const rxSrcsetURL = /\s*([^,]\S*[^,](?:\s+[^,]+)?)\s*(?:,|$)/g
 
 let overlay = null
-let initialPosition = 0
 
 /**
  * @typedef pageObj
@@ -34,118 +33,20 @@ function sendProgress(value) {
 }
 
 /**
- * resetScroll scroll back to the initial position.
- */
-function resetScroll() {
-  window.scroll({top: initialPosition})
-}
-
-/**
- * setupOverlay creates a shadow root element containing an overlay hidding the
- * page's content. It's only a helper to not show the scrolling.
- */
-function setupOverlay() {
-  // prepare an overlay for the not so nice scroller
-  const content = document.createElement("div")
-  content.style.all = "initial"
-  content.style.position = "fixed"
-  content.style.display = "flex"
-  content.style.alignItems = "center"
-  content.style.justifyContent = "center"
-  content.style.zIndex = 999999999999999
-  content.style.top = 0
-  content.style.bottom = 0
-  content.style.left = 0
-  content.style.right = 0
-  content.style.backgroundColor = "rgba(20,20,20, 0.95)"
-
-  const div = document.createElement("div")
-  div.style.color = "#fff"
-  div.style.fontSize = "24px"
-  div.style.fontFamily = "sans-serif"
-  div.appendChild(document.createTextNode("getting the page ready..."))
-
-  content.appendChild(div)
-
-  overlay = document.createElement("div")
-  const root = overlay.attachShadow({mode: "closed"})
-  root.appendChild(content)
-  document.body.appendChild(overlay)
-}
-
-/**
- * getDocument scrolls the page, sending a progress value and
- * returns a clone of the document.
+ * loadImage force an image to load by removing its "loading" attribute.
  *
- * @returns {Document} A copy of the current page's document
+ * @param {HTMLImageElement} img
+ * @returns
  */
-async function getDocument() {
-  // Load lazy images
-  document.body
-    .querySelectorAll("img[loading=lazy]")
-    .forEach((x) => x.removeAttribute("loading"))
-
-  initialPosition = window.scrollY
-  setupOverlay()
-  try {
-    await scrollDocument((i) => {
-      // Progress is the initial progress (0%) until 90%.
-      try {
-        sendProgress(0 + parseInt(i * 0.9))
-      } catch (e) {
-        return
-      }
-    })
-
-    if (overlay === null) {
-      return
-    }
-  } finally {
-    document.body.removeChild(overlay)
-    overlay = null
-    resetScroll()
+async function loadImage(img) {
+  if (img.complete) {
+    return
   }
-
-  return document.cloneNode(true)
-}
-
-/**
- * scrollDocument scrolls a document in order to trigger the intersection observers.
- * This, in turn, might trigger some JS based image lazy loading and provide
- * a more consistent document before further processing.
- *
- * @param {*} stepFn
- * @returns void
- */
-async function scrollDocument(stepFn) {
-  const limit = document.body.scrollHeight * 2
-
-  let start = 0
-  let offLimit = false
-  let numStep = parseInt(document.body.scrollHeight / window.innerHeight)
-  let curStep = 0
-
-  while (!offLimit) {
-    if (overlay === null) {
-      resetScroll()
-      return
-    }
-
-    // We are off-limit when we scrolled way more than twice the initial document height
-    // (for infinite scroll) or when we reached the end.
-    offLimit =
-      window.scrollY >= limit ||
-      window.innerHeight + Math.ceil(window.scrollY) >=
-        document.body.scrollHeight - 2
-    start += window.innerHeight
-
-    window.scroll({top: start})
-    await new Promise((resolve) => {
-      setTimeout(() => resolve(), 30)
-    })
-    curStep++
-    stepFn(parseInt(100 * Math.min(1, curStep / numStep)))
-  }
+  return await new Promise((r) => {
+    img.addEventListener("load", r)
+    img.addEventListener("error", r)
+    img.removeAttribute("loading")
+  })
 }
 
 /**
@@ -180,7 +81,6 @@ function getSelection() {
     section.appendChild(container)
   }
 
-  sendProgress(90)
   cleanupDocument(doc)
   return doc
 }
@@ -225,6 +125,17 @@ async function getPage() {
   // Start fetching page headers (they're collected later)
   let rsp = fetch(url)
 
+  // Load all lazy images
+  let count = 0
+  const allImages = Array.from(document.images)
+  await Promise.all(
+    Array.from(allImages).map((img) =>
+      loadImage(img).then((val) => {
+        sendProgress(parseInt((++count * 50) / allImages.length))
+      }),
+    ),
+  )
+
   // Retrieve a copy of the document
   const selection = window.getSelection()
   let doc
@@ -232,12 +143,13 @@ async function getPage() {
     doc = getSelection()
     page.fromSelection = true
   } else {
-    doc = await getDocument()
+    doc = document.cloneNode(true)
   }
 
   if (!doc) {
     return
   }
+  sendProgress(60)
 
   // Remove the content-type metadata
   doc.querySelectorAll("head>meta[http-equiv]").forEach((e) => {
@@ -290,9 +202,7 @@ async function getPage() {
     }
   })
 
-  page.content = doc.documentElement.outerHTML
-
-  // Collect image list
+  // Fix all images and collect their URL list
   Array.from(doc.images).forEach((x) => {
     fixImage(x)
     try {
@@ -308,8 +218,12 @@ async function getPage() {
     }
   })
 
+  // Set the finall document
+  page.content = doc.documentElement.outerHTML
+
   // Collect page headers
   rsp = await rsp
+  sendProgress(90)
   page.headers = {}
   for (let [k, v] of rsp.headers) {
     k = k.toLowerCase()
@@ -321,11 +235,30 @@ async function getPage() {
   return page
 }
 
+/**
+ * fixImage simplifies an IMG element by renaming the data-src and data-srcset attributes
+ * and find the best match in srcset if any.
+ *
+ * @param {HTMLImageElement} img
+ * @returns
+ */
 function fixImage(img) {
+  // Turn data-src and data-srcset to their real attributes
+  for (let [k, v] of Object.entries({
+    "data-src": "src",
+    "data-srcset": "srcset",
+  })) {
+    if (img.hasAttribute(k)) {
+      img.setAttribute(v, img.getAttribute(k))
+      img.removeAttribute(k)
+    }
+  }
+
   if (!img.srcset) {
     return
   }
 
+  // Find the best match in srcset
   let m = img.srcset.matchAll(rxSrcsetURL)
   if (!m) {
     return
