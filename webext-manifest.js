@@ -28,6 +28,14 @@ function manifest(browser) {
       },
       default_area: "navbar",
     },
+    commands: {
+      _execute_sidebar_action: {
+        description: "Toggle Readeck Sidebar",
+        suggested_key: {
+          default: "Alt+Shift+R",
+        },
+      },
+    },
     icons: {
       48: "icon48.png",
       96: "icon96.png",

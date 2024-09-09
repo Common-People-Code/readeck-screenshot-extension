@@ -181,6 +181,12 @@ browser.runtime.onMessage.addListener(async (message) => {
   }
 })
 
+function toggleSidebar() {
+  if (browser.sidebarAction !== undefined) {
+    browser.sidebarAction.toggle()
+  }
+}
+
 browser.action.onClicked.addListener(() => {
-  browser.sidebarAction.toggle()
+  toggleSidebar()
 })
