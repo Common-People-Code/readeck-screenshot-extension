@@ -1,4 +1,14 @@
-# Changlog
+# Changelog
+
+## [2.0.0] - 2024-09-09
+### Changed
+- New layout with a sidebar
+- Aligned colors with Readeck
+- Big performance enhancements
+
+### Added
+- Article detection
+- Keyboard shortcut
 
 ## [1.2.6] - 2024-04-16
 ### Fixed
