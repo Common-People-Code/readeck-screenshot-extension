@@ -48,7 +48,10 @@ function manifest(browser) {
       result.browser_specific_settings = {
         gecko: {
           id: "readeck@readeck.com",
-          strict_min_version: "109.0",
+          strict_min_version: "115.0",
+        },
+        gecko_android: {
+          strict_min_version: "115.0",
         },
       }
       result.sidebar_action = {

@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
+-include .makerc
+
 ADDON := ./addon
 SRC := ./src
 FIREFOX_PROFILE := ./profile.firefox
@@ -55,6 +57,12 @@ webext-run-firefox:
 		--keep-profile-changes \
 		--devtools \
 		--url $(START_URL)
+
+.PHONY: webext-run-fenix
+webext-run-android:
+	$(WEB_EXT) run -s $(ADDON) \
+		--target firefox-android \
+		--adb-device $(ANDROID_DEVICE)
 
 .PHONY: webext-run-chrome
 webext-run-chrome:

@@ -71,7 +71,7 @@ async function readeckApiCall(url, params) {
  * @async
  * @param {string} url URL
  * @param {object} params fetch parameters
- * @param {object} page page information
+ * @param {import("./content-script/content-script").PageObj} page page information
  * @returns {Promise<ApiResult>} simplified response
  */
 async function savePage(url, params, page) {
@@ -213,10 +213,21 @@ if (browser.sidePanel !== undefined) {
     .catch((error) => console.error(error))
 }
 
-browser.commands.onCommand.addListener((name, tab) => {
-  switch (name) {
-    case "save":
-      saveTab(tab.id)
-      break
+if (browser.commands !== undefined) {
+  browser.commands.onCommand.addListener((name, tab) => {
+    switch (name) {
+      case "save":
+        saveTab(tab.id)
+        break
+    }
+  })
+}
+
+// Set action popup on android
+browser.runtime.getPlatformInfo().then((info) => {
+  if (info.os == "android") {
+    browser.action.setPopup({
+      popup: "sidebar/index.html",
+    })
   }
 })
