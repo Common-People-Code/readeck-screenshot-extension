@@ -28,14 +28,14 @@ function manifest(browser) {
       },
       default_area: "navbar",
     },
-    commands: {
-      _execute_sidebar_action: {
-        description: "Toggle Readeck Sidebar",
+    commands: setCommands(browser, {
+      save: {
+        description: "Save the current page to Readeck",
         suggested_key: {
-          default: "Alt+Shift+R",
+          default: "Alt+Shift+C",
         },
       },
-    },
+    }),
     icons: {
       48: "icon48.png",
       96: "icon96.png",
@@ -69,6 +69,22 @@ function manifest(browser) {
   }
 
   return result
+}
+
+function setCommands(browser, commands) {
+  const action = {
+    description: "Toggle Readeck",
+    suggested_key: {
+      default: "Alt+Shift+R",
+    },
+  }
+
+  switch (browser) {
+    case "firefox":
+      return {_execute_sidebar_action: action, ...commands}
+    case "chrome":
+      return {_execute_action: action, ...commands}
+  }
 }
 
 module.exports = manifest

@@ -169,24 +169,41 @@ async function fetchResource(src) {
   }
 }
 
-browser.runtime.onMessage.addListener(async (message) => {
-  let url
+browser.runtime.onMessage.addListener((message) => {
   switch (message.type) {
     case "readeck-api":
-      url = new URL(message.path, message.serverURL)
-      return await readeckApiCall(url.toString(), message.params)
+      return readeckApiCall(
+        new URL(message.path, message.serverURL).toString(),
+        message.params,
+      )
     case "save-page":
-      url = new URL(message.path, message.serverURL)
-      return await savePage(url.toString(), message.params, message.page)
+      return savePage(
+        new URL(message.path, message.serverURL).toString(),
+        message.params,
+        message.page,
+      )
   }
 })
 
-function toggleSidebar() {
+browser.action.onClicked.addListener(() => {
+  // Note: we only need this for Firefox. With Chrome the button is
+  // already tied to the panel.
   if (browser.sidebarAction !== undefined) {
     browser.sidebarAction.toggle()
   }
-}
+})
 
-browser.action.onClicked.addListener(() => {
-  toggleSidebar()
+browser.commands.onCommand.addListener((name, tab) => {
+  switch (name) {
+    case "save":
+      ;(async () => {
+        try {
+          await browser.runtime.sendMessage({
+            type: "save-tab",
+            tabId: tab.id,
+          })
+        } catch (e) {}
+      })()
+      break
+  }
 })
