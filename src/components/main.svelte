@@ -4,7 +4,6 @@
   // SPDX-License-Identifier: GPL-3.0-only
   "use strict"
 
-  import {get} from "svelte/store"
   import {tabItems, currentId} from "../lib/tabs"
 
   import CurrentTab from "./tabs-current.svelte"

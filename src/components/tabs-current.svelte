@@ -4,6 +4,8 @@
   // SPDX-License-Identifier: GPL-3.0-only
   "use strict"
 
+  import browser from "webextension-polyfill"
+  import {onMount} from "svelte"
   import "boxicons/svg/solid/bxs-error.svg"
 
   import Labels from "./labels.svelte"
@@ -59,7 +61,19 @@
   // Disable the form during saving or when the user is not connected
   $: disabled = !$connected || $item.state > 0
 
+  onMount(() => {
+    // Handle the save message
+    browser.runtime.onMessage.addListener((message) => {
+      if (message.type == "save-tab" && message.tabId == id) {
+        save()
+      }
+    })
+  })
+
   async function save() {
+    if (!$item || !$item.canSave) {
+      return
+    }
     // We only need to set the state to "Start" so the TabStatus component
     // picks it up and launch the saving process.
     $item.title = title

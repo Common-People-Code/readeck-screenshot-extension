@@ -169,6 +169,20 @@ async function fetchResource(src) {
   }
 }
 
+/**
+ * saveTab sends a save-tab message that can be handled by the extension sidebar.
+ *
+ * @param {number} tabId
+ */
+async function saveTab(tabId) {
+  try {
+    await browser.runtime.sendMessage({
+      type: "save-tab",
+      tabId: tabId,
+    })
+  } catch (e) {}
+}
+
 browser.runtime.onMessage.addListener((message) => {
   switch (message.type) {
     case "readeck-api":
@@ -196,14 +210,7 @@ browser.action.onClicked.addListener(() => {
 browser.commands.onCommand.addListener((name, tab) => {
   switch (name) {
     case "save":
-      ;(async () => {
-        try {
-          await browser.runtime.sendMessage({
-            type: "save-tab",
-            tabId: tab.id,
-          })
-        } catch (e) {}
-      })()
+      saveTab(tab.id)
       break
   }
 })
