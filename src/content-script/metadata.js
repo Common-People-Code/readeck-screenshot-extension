@@ -6,6 +6,19 @@
 
 "use strict"
 
+/*
+eslint-disable
+  jsdoc/check-param-names,
+  jsdoc/check-tag-names,
+  jsdoc/no-multi-asterisks,
+  jsdoc/no-undefined-types,
+  jsdoc/require-jsdoc,
+  jsdoc/require-param,
+  jsdoc/require-param-description,
+  jsdoc/require-param-type,
+  jsdoc/require-returns,
+*/
+
 const REGEXPS = {
   normalize: /\s{2,}/g,
   tokenize: /\W+/g,

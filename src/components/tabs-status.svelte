@@ -11,11 +11,22 @@
   import {serverURL} from "../lib/store"
   import {States, navigateTo} from "../lib/tabs"
 
+  /** @type {import("svelte/store").Writable<import("../lib/tabs").TabItem>} */
   export let store = undefined
 
+  /** @type {string} Link to the created bookmark */
   let bookmarkLink
+
+  /** @type {string} Error message when something goes wrong */
   let error
+
+  /** @type {number} Timeout ID set after bookmark creation */
   let closeTimeout
+
+  /** @type {string} Background class of status box */
+  let bgClass
+
+  /** @type {import("../lib/tabs").TabItem} */
   let item
   $: item = $store
 
@@ -25,6 +36,22 @@
     }
   }
 
+  $: {
+    switch ($store.state) {
+      case States.Done:
+        bgClass = "bg-green-100"
+        break
+      case States.Error:
+        bgClass = "bg-red-100"
+        break
+      default:
+        bgClass = ""
+    }
+  }
+
+  /**
+   * close closes the bookmark status box and reset all related information in the store.
+   */
   function close() {
     $store.state = States.Initial
     bookmarkLink = undefined
@@ -35,6 +62,9 @@
     }
   }
 
+  /**
+   * save loads the page and its resources then sends it to Readeck.
+   */
   async function save() {
     try {
       const page = await loadPage()
@@ -57,6 +87,13 @@
     }
   }
 
+  /**
+   * loadPage loads the page from the content script and returns a promise
+   * with its properties.
+   *
+   * @async
+   * @returns {Promise<import("../content-script/content-script").PageObj>} Promise of a page
+   */
   async function loadPage() {
     $store.state = States.Loading
 
@@ -77,6 +114,12 @@
     }
   }
 
+  /**
+   * saveToReadeck saves the page to the connected Readeck instance.
+   *
+   * @param {import("../content-script/content-script").PageObj} page Page object
+   * @returns {Promise<number>} Created Bookmark ID
+   */
   async function saveToReadeck(page) {
     $store.state = States.Saving
     const rsp = await savePage(page)
@@ -86,6 +129,13 @@
     return rsp.headers["bookmark-id"]
   }
 
+  /**
+   * checkBookmark checks the loading status of a bookmark against Readeck API.
+   * It performs the same request as long as the bookmark is not in a loaded state.
+   *
+   * @param {number} id Bookmark's ID
+   * @returns {Promise<void>}
+   */
   async function checkBookmark(id) {
     let rsp = await getBookmark(id)
     if (rsp.error) {
@@ -115,10 +165,7 @@
 </script>
 
 {#if item.state > States.Initial}
-  <div
-    class="mb-2 border rounded {item.state == States.Done
-      ? 'bg-green-100'
-      : ''} {item.state == States.Error ? 'bg-red-100' : ''}">
+  <div class="mb-2 border rounded {bgClass}">
     <div class="p-2 flex gap-2 items-center">
       {#if item.state != States.Error}
         <p class="grow truncate">

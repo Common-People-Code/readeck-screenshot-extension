@@ -2,10 +2,14 @@
 //
 // SPDX-License-Identifier: GPL-3.0-only
 
-const recommended = require("eslint-plugin-prettier/recommended")
+const prettier = require("eslint-plugin-prettier/recommended")
+const jsdoc = require("eslint-plugin-jsdoc")
+const svelte = require("eslint-plugin-svelte")
 
 module.exports = [
-  recommended,
+  prettier,
+  ...svelte.configs["flat/prettier"],
+  jsdoc.configs["flat/recommended"],
   {
     languageOptions: {
       ecmaVersion: 2019,
@@ -29,6 +33,20 @@ module.exports = [
       ],
       "comma-spacing": ["error", {before: false, after: true}],
       indent: ["error", 2, {SwitchCase: 1}],
+
+      "jsdoc/tag-lines": 0,
+      "jsdoc/require-description": 1,
+      "jsdoc/no-undefined-types": [
+        "error",
+        {
+          definedTypes: [
+            "Document",
+            "Event",
+            "HTMLElement",
+            "HTMLImageElement",
+          ],
+        },
+      ],
     },
   },
 ]

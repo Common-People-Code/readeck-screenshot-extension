@@ -6,13 +6,13 @@
 import browser from "webextension-polyfill"
 
 /**
- * @typedef apiResult
- * @type {Object}
+ * @typedef ApiResult
+ * @type {object}
  * @property {boolean} ok true if the response was successfull
  * @property {string} error error message
- * @property {int} status response status code
+ * @property {number} status response status code
  * @property {string} url response URL
- * @property {Object} headers response headers
+ * @property {object} headers response headers
  * @property {any} json response payload
  */
 
@@ -22,8 +22,8 @@ import browser from "webextension-polyfill"
  *
  * @async
  * @param {string} url URL
- * @param {Object} params fetch parameters
- * @returns {Promise<apiResult>} simplified response
+ * @param {object} params fetch parameters
+ * @returns {Promise<ApiResult>} simplified response
  */
 async function readeckApiCall(url, params) {
   let args = {
@@ -70,9 +70,9 @@ async function readeckApiCall(url, params) {
  *
  * @async
  * @param {string} url URL
- * @param {Object} params fetch parameters
- * @param {Object} page page information
- * @returns {Promise<apiResult>} simplified response
+ * @param {object} params fetch parameters
+ * @param {object} page page information
+ * @returns {Promise<ApiResult>} simplified response
  */
 async function savePage(url, params, page) {
   const form = new FormData()
@@ -146,7 +146,7 @@ async function savePage(url, params, page) {
  * fetchResource fetches an URL and returns its binary content.
  *
  * @param {string} src URL
- * @returns {Object} response object
+ * @returns {object} response object
  */
 async function fetchResource(src) {
   const timeout = 8000
@@ -172,7 +172,7 @@ async function fetchResource(src) {
 /**
  * saveTab sends a save-tab message that can be handled by the extension sidebar.
  *
- * @param {number} tabId
+ * @param {number} tabId Tab ID
  */
 async function saveTab(tabId) {
   try {

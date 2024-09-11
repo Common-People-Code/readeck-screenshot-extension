@@ -44,6 +44,9 @@
     )
   })
 
+  /**
+   * grantPermissions grants the host permissions to the extension
+   */
   async function grantPermissions() {
     hasPermissions.set(
       await browser.permissions.request({

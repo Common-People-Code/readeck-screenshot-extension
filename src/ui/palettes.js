@@ -19,6 +19,20 @@ const twScale = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
 const clamp = (value) => Math.max(0, Math.min(1, value || 0))
 const fixup = (value) => Math.round(clamp(value) * 255)
 
+/* eslint-disable jsdoc/no-defaults */
+/**
+ * getScale generate a color palette.
+ *
+ * @param {object} options Configuration object
+ * @param {string} [options.base] The base color (the middle)
+ * @param {string} [options.from="#fff"] Color to starts with
+ * @param {string} [options.to="#000"] Color to ends with
+ * @param {number} [options.gamma=null] Gamma correction
+ * @param {boolean} [options.inoutsine=false] inoutsine
+ * @param {boolean} [options.smoothstep=false] smoothstep
+ * @param {boolean} [options.reversed=false] reversed
+ * @returns {Array<import("culori").Rgb>} Color list
+ */
 function getScale(
   options = {base, from, to, gamma, inoutsine, smoothstep, reversed},
 ) {
@@ -56,6 +70,11 @@ function getScale(
   return res
 }
 
+/**
+ * setRGBValues handle the CSS rgb-values() function.
+ *
+ * @param {import("postcss").Declaration} decl CSS declaration
+ */
 function setRGBValues(decl) {
   const nodes = valueParser(decl.value).nodes[0].nodes.filter(
     (n) => n.type == "word",
@@ -64,6 +83,11 @@ function setRGBValues(decl) {
   decl.value = `${fixup(c.r)} ${fixup(c.g)} ${fixup(c.b)}`
 }
 
+/**
+ * setColorScale handles the CSS color-scale() function.
+ *
+ * @param {import("postcss").Declaration} decl CSS declaration
+ */
 function setColorScale(decl) {
   const nodes = valueParser(decl.value).nodes[0].nodes.filter(
     (n) => n.type == "word",

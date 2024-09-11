@@ -13,20 +13,22 @@ const rxSrcsetURL = /\s*([^,]\S*[^,](?:\s+[^,]+)?)\s*(?:,|$)/g
 let overlay = null
 
 /**
- * @typedef pageObj
- * @type {Object}
+ * @typedef PageObj
+ * @type {object}
  * @property {string} url Page URL
  * @property {string} title Article Title
- * @property {Object} metadata Article Metadata
- * @property {Object} headers HTTP headers
+ * @property {object} metadata Article Metadata
+ * @property {object} headers HTTP headers
  * @property {string} content HTMLcontent
- * @property {string[]} labels Labels
+ * @property {Array<string>} labels Labels
  * @property {boolean} fromSelection Content comes from a selection
- * @property {array} prefetch Resources to fetch
+ * @property {Array<string>} prefetch Resources to fetch
  */
 
 /**
  * sendProgress sends the progress value to the popup message port.
+ *
+ * @param {number} value Progress value
  */
 function sendProgress(value) {
   port.postMessage({type: "progress", value})
@@ -35,8 +37,8 @@ function sendProgress(value) {
 /**
  * loadImage force an image to load by removing its "loading" attribute.
  *
- * @param {HTMLImageElement} img
- * @returns
+ * @param {HTMLImageElement} img Image element
+ * @returns {Promise<void>}
  */
 async function loadImage(img) {
   if (img.complete) {
@@ -86,8 +88,9 @@ function getSelection() {
 }
 
 /**
+ * cleanupDocument cleans the document of some attributes.
  *
- * @param {Document} doc
+ * @param {Document} doc HTML Document
  */
 function cleanupDocument(doc) {
   doc.querySelectorAll("[class]").forEach((e) => {
@@ -104,13 +107,13 @@ function cleanupDocument(doc) {
 /**
  * getPage returns the page information ready to send to the worker process.
  *
- * @async
- * @returns {Promise<pageObj>} The page information
+ * @returns {Promise<PageObj>} The page information
  */
 async function getPage() {
   let url = new URL(document.location.href)
   url.hash = ""
 
+  /** @type {PageObj} */
   const page = {
     url: url.toString(),
     title: document.title,
@@ -239,8 +242,7 @@ async function getPage() {
  * fixImage simplifies an IMG element by renaming the data-src and data-srcset attributes
  * and find the best match in srcset if any.
  *
- * @param {HTMLImageElement} img
- * @returns
+ * @param {HTMLImageElement} img HTML Image element
  */
 function fixImage(img) {
   // Turn data-src and data-srcset to their real attributes

@@ -14,13 +14,21 @@
   import {allowedTypes} from "../consts"
 
   let pageTitle = ""
+
+  /** @type {number} */
   export let id
+
+  /** @type {string} */
   export let title
+
+  /** @type {Array<string>} */
   export let labels
 
   let disabled = false
 
+  /** @type {import("svelte/store").Writable<import("../lib/tabs").TabItem>} */
   let item
+
   $: {
     if (!!id) {
       item = tabItems.byId(id)
@@ -70,6 +78,11 @@
     })
   })
 
+  /**
+   * save prepares the store item to be saved.
+   * It does so by changing its state, which triggers the TabStatus component to
+   * perform the necessary tasks.
+   */
   async function save() {
     if (!$item || !$item.canSave) {
       return

@@ -12,6 +12,11 @@
   let label
   let labelElement
 
+  /**
+   * addLabel adds a label to the list.
+   *
+   * @param {Event} evt Event
+   */
   function addLabel(evt) {
     evt.preventDefault()
     if (!label || label.trim() == "") {
@@ -26,6 +31,12 @@
     label = ""
     labelElement.focus()
   }
+
+  /**
+   * removeLabel removes a label from the list.
+   *
+   * @param {string} label Label to remove
+   */
   function removeLabel(label) {
     labels = labels.filter((v) => v != label)
     labelElement.focus()

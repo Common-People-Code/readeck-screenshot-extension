@@ -6,6 +6,7 @@
  * This code is heavily based on Arc90's readability.js (1.7.1) script
  * available at: http://code.google.com/p/arc90labs-readability
  */
+"use strict"
 
 import {imageTypes} from "../consts"
 
@@ -35,8 +36,8 @@ const blockedHosts = [
  * Partialy based on Firefox code:
  * https://github.com/mozilla/gecko-dev/blob/master/toolkit/components/reader/Readerable.js
  *
- * @param {Document} doc
- * @returns {bool}
+ * @param {Document} doc HTML Document
+ * @returns {boolean} true when Document may be an article
  */
 export function isArticle(doc) {
   if (imageTypes.includes(doc.contentType)) {
@@ -99,6 +100,12 @@ export function isArticle(doc) {
   })
 }
 
+/**
+ * isNodeVisible returns true when a node is considered visible.
+ *
+ * @param {HTMLElement} node HTML Element
+ * @returns {boolean} true when the node is visible
+ */
 function isNodeVisible(node) {
   // Have to null-check node.style and node.className.indexOf to deal with SVG and MathML nodes.
   return (
@@ -113,13 +120,16 @@ function isNodeVisible(node) {
   )
 }
 
+/* eslint-disable jsdoc/no-defaults */
 /**
- * Decides whether or not the document is reader-able without parsing the whole thing.
- * @param {Object} options Configuration object.
+ * isProbablyReaderable decides whether or not the document is reader-able without parsing the whole thing.
+ *
+ * @param {Document} doc HTML document
+ * @param {object} options Configuration object.
  * @param {number} [options.minContentLength=140] The minimum node content length used to decide if the document is readerable.
  * @param {number} [options.minScore=20] The minumum cumulated 'score' used to determine if the document is readerable.
  * @param {Function} [options.visibilityChecker=isNodeVisible] The function used to determine if a node is visible.
- * @return {boolean} Whether or not we suspect Readability.parse() will suceeed at returning an article object.
+ * @returns {boolean} Whether or not we suspect Readability.parse() will suceeed at returning an article object.
  */
 function isProbablyReaderable(doc, options = {}) {
   // For backward compatibility reasons 'options' can either be a configuration object or the function used

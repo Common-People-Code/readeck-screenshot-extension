@@ -15,7 +15,7 @@ import {serverURL, token, tokenID} from "./store"
  * @param {string} url      Readeck server URL
  * @param {string} username Username
  * @param {string} password Password
- * @returns {Promise<import("../background").apiResult>}
+ * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
 async function logIn(url, username, password) {
   return await browser.runtime.sendMessage({
@@ -43,7 +43,7 @@ async function logIn(url, username, password) {
  * a simplified response.
  *
  * @async
- * @returns {Promise<import("../background").apiResult>}
+ * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
 async function checkUser() {
   return await browser.runtime.sendMessage({
@@ -64,7 +64,7 @@ async function checkUser() {
  * deleteToken removes the current user token from Readeck
  *
  * @async
- * @returns {Promise<import("../background").apiResult>}
+ * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
 async function deleteToken() {
   if (!get(tokenID)) {
@@ -85,10 +85,11 @@ async function deleteToken() {
 }
 
 /**
+ * savePage sends the page to Readeck.
  *
- * @param {*} page
- * @param {*} resources
- * @returns
+ * @async
+ * @param {import("../content-script/content-script").PageObj} page Page object
+ * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
 async function savePage(page) {
   return await browser.runtime.sendMessage({
@@ -106,6 +107,12 @@ async function savePage(page) {
   })
 }
 
+/**
+ * getBookmark retrieves a bookmark by its ID.
+ *
+ * @param {number} id Bookmark ID
+ * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
+ */
 async function getBookmark(id) {
   return await browser.runtime.sendMessage({
     type: "readeck-api",

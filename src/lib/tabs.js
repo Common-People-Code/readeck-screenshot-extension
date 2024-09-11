@@ -23,6 +23,11 @@ export const States = Object.freeze({
   Error: 6,
 })
 
+/**
+ * navigateTo opens a new browser tab with the event's target URL.
+ *
+ * @param {Event} evt Triggering event
+ */
 export function navigateTo(evt) {
   evt.preventDefault()
   browser.tabs.create({url: evt.target.href})
@@ -33,7 +38,6 @@ export function navigateTo(evt) {
  * to communicate with it.
  *
  * @class
- * @constructor
  */
 export class TabItem {
   constructor(tab) {
@@ -46,27 +50,51 @@ export class TabItem {
     /** @type {browser.Runtime.Port | null} */
     this.port = null
 
-    /** @type {int} */
+    /** @type {number} */
     this.state = States.Initial
 
-    /** @type {int} */
+    /** @type {number} */
     this.progress = 0
 
+    /** @type {boolean} */
     this.isArticle = undefined
+
+    /** @type {boolean} */
     this.isImage = false
+
+    /** @type {string} */
     this.contentType = ""
+
+    /** @type {string} */
     this.title = ""
+
+    /** @type {Array<string>} */
     this.labels = []
   }
 
+  /**
+   * id is the attached tab's ID.
+   *
+   * @returns {number | undefined} Tab's ID
+   */
   get id() {
     return this.tab.id
   }
 
+  /**
+   * url is the attached tab's URL.
+   *
+   * @returns {string | undefined} Tab's ID
+   */
   get url() {
     return this.tab.url
   }
 
+  /**
+   * loaded is true when the tab is fully loaded.
+   *
+   * @returns {boolean} true when the tab is loaded.
+   */
   get loaded() {
     return this.tab.status == "complete"
   }
@@ -75,9 +103,9 @@ export class TabItem {
    * sendCommand sends a command to the tab's content script
    * and returns its response.
    *
-   * @param {string} name
-   * @param {*} options
-   * @returns
+   * @param {string} name Command name
+   * @param {object | undefined} options Command options
+   * @returns {Promise<any>} Command result
    */
   sendCommand(name, options) {
     let message = {
@@ -89,6 +117,13 @@ export class TabItem {
     const port = this.port
 
     return new Promise(async (resolve, reject) => {
+      /**
+       * onMessage get the response from the content-script and
+       * resolves or rejects the promise.
+       *
+       * @param {object} m Response message
+       * @returns {any} Command result
+       */
       async function onMessage(m) {
         if (m.type != "result" || m.id !== message.id) {
           return
@@ -112,8 +147,10 @@ export class TabItem {
    * setInfo (re)sets the tab information. It clears some information that
    * would be updated later when the component catches changes.
    *
-   * @param {*} info
-   * @returns {TabItem}
+   * @param {object | undefined} info Information object
+   * @param {string} [info.contentType] Content-Type
+   * @param {string} [info.title] Title
+   * @returns {TabItem} This instance
    */
   setInfo(info) {
     this.title = ""
@@ -210,9 +247,12 @@ export class TabItem {
   }
 }
 
-// This returns a readable store that contains a list of writable stores.
-// Each item is a TabItem made writable so we can subscribe to individual
-// tab item and perform changes on them when needed.
+// eslint-disable-next-line jsdoc/require-returns
+/**
+ * createStore returns a readable store that contains a list of writable stores.
+ * Each item is a TabItem made writable so we can subscribe to individual
+ * tab item and perform changes on them when needed.
+ */
 function createStore() {
   const {subscribe, update} = writable([])
 
@@ -224,7 +264,7 @@ function createStore() {
      * The entry is a writable store. If it already exists, it's
      * updated with the new tab.
      *
-     * @param {browser.Tabs.Tab} tab
+     * @param {browser.Tabs.Tab} tab Browser tab
      */
     add: async (tab) => {
       if (!tab.id) {
@@ -262,7 +302,7 @@ function createStore() {
     /**
      * delete removes a tab from the store by a given id.
      *
-     * @param {int} id
+     * @param {number} id Tab ID
      */
     delete: (id) => {
       update((items) => items.filter((x) => get(x).tab.id != id))
@@ -271,8 +311,8 @@ function createStore() {
     /**
      * byId returns a sub store containing the tab item identified by its id.
      *
-     * @param {int} id
-     * @returns {writable}
+     * @param {number} id Tab ID
+     * @returns {import("svelte/store").Writable<TabItem>} Promise of TabItem
      */
     byId: (id) => {
       let value

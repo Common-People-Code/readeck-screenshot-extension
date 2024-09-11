@@ -8,10 +8,19 @@ import {writable, get, derived} from "svelte/store"
 
 import {checkUser, deleteToken} from "./readeck-api"
 
+/** @type {import("svelte/store").Writable<string>} */
 export const serverURL = writable("https://readeck.com/")
+
+/** @type {import("svelte/store").Writable<string>} */
 export const token = writable(null)
+
+/** @type {import("svelte/store").Writable<string>} */
 export const tokenID = writable(null)
+
+/** @type {import("svelte/store").Writable<string>} */
 export const username = writable(null)
+
+/** @type {import("svelte/store").Writable<boolean>} */
 export const online = writable(false)
 
 export const connected = derived(
@@ -23,7 +32,7 @@ export const connected = derived(
  * loadSettings retrieves Readeck settings from the extension
  * storage and sets the store's values.
  *
- * @returns void
+ * @returns {Promise<void>}
  */
 async function loadSettings() {
   let r = await browser.storage.local.get("settings")
@@ -42,7 +51,7 @@ async function loadSettings() {
 /**
  * saveSettings saves the current extension's settings.
  *
- * @returns void
+ * @returns {Promise<void>}
  */
 async function saveSettings() {
   return await browser.storage.local.set({
@@ -55,8 +64,6 @@ async function saveSettings() {
 
 /**
  * loadProfile loads the settings and check if the user can connect to Readeck
- *
- * @returns void
  */
 async function loadProfile() {
   online.set(false)
@@ -103,8 +110,8 @@ async function logout() {
  * It's only usefull if a user denied it upon installation (which renders the whole
  * extension useless).
  *
- * @param {string} serverURL
- * @returns
+ * @param {string} serverURL Server to connect to
+ * @returns {Promise<boolean>} true if permission is granted
  */
 async function grantApiPermission(serverURL) {
   // The permission is {scheme}://{hostname}/*

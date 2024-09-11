@@ -23,6 +23,10 @@
     server = value
   })
 
+  /**
+   * apiLogin calls Readeck API to log the user in. It retrieves
+   * an API token that is kept in the extension's storage.
+   */
   async function apiLogin() {
     let hasPermission = await grantApiPermission(server)
     if (!hasPermission) {
