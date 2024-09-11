@@ -200,12 +200,18 @@ browser.runtime.onMessage.addListener((message) => {
 })
 
 browser.action.onClicked.addListener(() => {
-  // Note: we only need this for Firefox. With Chrome the button is
-  // already tied to the panel.
+  // Note: we only need this for Firefox.
   if (browser.sidebarAction !== undefined) {
     browser.sidebarAction.toggle()
   }
 })
+
+if (chrome.sidePanel !== undefined) {
+  // For chrome, we must set the panel behavior.
+  chrome.sidePanel
+    .setPanelBehavior({openPanelOnActionClick: true})
+    .catch((error) => console.error(error))
+}
 
 browser.commands.onCommand.addListener((name, tab) => {
   switch (name) {
