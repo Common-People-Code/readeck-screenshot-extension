@@ -84,7 +84,7 @@
    * perform the necessary tasks.
    */
   async function save() {
-    if (!$item || !$item.canSave) {
+    if (!$item || !$item.canSave || !$connected) {
       return
     }
     // We only need to set the state to "Start" so the TabStatus component

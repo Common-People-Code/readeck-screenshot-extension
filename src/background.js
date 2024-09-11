@@ -206,9 +206,9 @@ browser.action.onClicked.addListener(() => {
   }
 })
 
-if (chrome.sidePanel !== undefined) {
+if (browser.sidePanel !== undefined) {
   // For chrome, we must set the panel behavior.
-  chrome.sidePanel
+  browser.sidePanel
     .setPanelBehavior({openPanelOnActionClick: true})
     .catch((error) => console.error(error))
 }

@@ -32,7 +32,7 @@ function manifest(browser) {
       save: {
         description: "Save the current page to Readeck",
         suggested_key: {
-          default: "Alt+Shift+C",
+          default: "Alt+Shift+W",
         },
       },
     }),
