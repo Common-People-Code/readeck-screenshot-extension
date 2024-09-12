@@ -31,6 +31,13 @@ export const States = Object.freeze({
 export function navigateTo(evt) {
   evt.preventDefault()
   browser.tabs.create({url: evt.target.href})
+
+  // Close the action window on android
+  browser.runtime.getPlatformInfo().then((info) => {
+    if (info.os == "android") {
+      window.close()
+    }
+  })
 }
 
 /**
@@ -177,7 +184,7 @@ export class TabItem {
   /**
    * connect creates the communication port for passing commands and receive events.
    *
-   * @returns {void}
+   * @returns {Promise<void>}
    */
   async connect() {
     try {
@@ -333,7 +340,10 @@ export const tabItems = createStore()
 ;(async () => {
   // Our extension sidebar has one different instance per window.
   // We can then limit the tabs we work on to the current window only.
-  const {id: currentWindow} = await browser.windows.getCurrent()
+  let currentWindow = 1 // windows API is not available on Android, 1 seems to be the default
+  if (browser.windows !== undefined) {
+    currentWindow = (await browser.windows.getCurrent()).id
+  }
 
   // Add new tabs to the list
   browser.tabs.onCreated.addListener(async (tab) => {

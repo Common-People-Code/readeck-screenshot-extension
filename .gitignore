@@ -1,3 +1,4 @@
+/.makerc
 /node_modules
 /profile.chrome
 /profile.firefox
