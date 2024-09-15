@@ -17,7 +17,7 @@ import {serverURL, token, tokenID} from "./store"
  * @param {string} password Password
  * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
-async function logIn(url, username, password) {
+export async function logIn(url, username, password) {
   return await browser.runtime.sendMessage({
     type: "readeck-api",
     serverURL: url,
@@ -45,7 +45,7 @@ async function logIn(url, username, password) {
  * @async
  * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
-async function checkUser() {
+export async function checkUser() {
   return await browser.runtime.sendMessage({
     type: "readeck-api",
     serverURL: get(serverURL),
@@ -66,7 +66,7 @@ async function checkUser() {
  * @async
  * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
-async function deleteToken() {
+export async function deleteToken() {
   if (!get(tokenID)) {
     return
   }
@@ -91,7 +91,7 @@ async function deleteToken() {
  * @param {import("../content-script/content-script").PageObj} page Page object
  * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
-async function savePage(page) {
+export async function savePage(page) {
   return await browser.runtime.sendMessage({
     type: "save-page",
     serverURL: get(serverURL),
@@ -113,7 +113,7 @@ async function savePage(page) {
  * @param {number} id Bookmark ID
  * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
-async function getBookmark(id) {
+export async function getBookmark(id) {
   return await browser.runtime.sendMessage({
     type: "readeck-api",
     serverURL: get(serverURL),
@@ -128,4 +128,22 @@ async function getBookmark(id) {
   })
 }
 
-export {checkUser, logIn, deleteToken, savePage, getBookmark}
+/**
+ * getLabels returns all the existing labels.
+ *
+ * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
+ */
+export async function getLabels() {
+  return await browser.runtime.sendMessage({
+    type: "readeck-api",
+    serverURL: get(serverURL),
+    path: "api/bookmarks/labels",
+    params: {
+      method: "get",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${get(token)}`,
+      },
+    },
+  })
+}

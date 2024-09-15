@@ -7,7 +7,7 @@
   import Icon from "./icon.svelte"
   import Progress from "./progress.svelte"
   import {savePage, getBookmark} from "../lib/readeck-api"
-  import {serverURL} from "../lib/store"
+  import {serverURL, labelList} from "../lib/store"
   import {States, navigateTo} from "../lib/tabs"
 
   /** @type {import("svelte/store").Writable<import("../lib/tabs").TabItem>} */
@@ -76,6 +76,10 @@
 
       $store.state = States.Done
       closeTimeout = setTimeout(close, 10000)
+
+      if (page.labels.length > 0) {
+        await labelList.refresh()
+      }
     } catch (e) {
       console.error(e)
       $store.state = States.Error
