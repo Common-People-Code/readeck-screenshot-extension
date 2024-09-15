@@ -4,8 +4,7 @@
   // SPDX-License-Identifier: GPL-3.0-only
   "use strict"
 
-  import "boxicons/svg/solid/bxs-x-circle.svg"
-
+  import Icon from "./icon.svelte"
   import Progress from "./progress.svelte"
   import {savePage, getBookmark} from "../lib/readeck-api"
   import {serverURL} from "../lib/store"
@@ -195,9 +194,7 @@
           type="button"
           class="fill-gray-600 hf:fill-red-700"
           on:click="{close}">
-          <span class="h-4 w-4">
-            <icon-bxs-x-circle></icon-bxs-x-circle>
-          </span>
+          <Icon name="close-circle" class="text-lg"></Icon>
         </button>
       {/if}
     </div>

@@ -6,8 +6,8 @@
 
   import browser from "webextension-polyfill"
   import {onMount} from "svelte"
-  import "boxicons/svg/regular/bx-info-circle.svg"
 
+  import Icon from "./icon.svelte"
   import Labels from "./labels.svelte"
   import {connected} from "../lib/store"
   import {tabItems, States} from "../lib/tabs"
@@ -99,7 +99,7 @@
     <div
       class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
       <span class="fill-blue-700"
-        ><icon-bx-info-circle></icon-bx-info-circle></span>
+        ><Icon name="info" class="text-2xl"></Icon></span>
       <p class="grow">
         This page doesn't seem to be an article. You may try to save a selection
         instead of the whole page if Readeck yields unexpected results.
