@@ -9,7 +9,7 @@
 
   import Icon from "./icon.svelte"
   import Labels from "./labels.svelte"
-  import {connected} from "../lib/store"
+  import {connected, labelList} from "../lib/store"
   import {tabItems, States} from "../lib/tabs"
   import {allowedTypes} from "../consts"
 
@@ -92,7 +92,10 @@
 
   <div class="mt-2 mb-4">
     <label for="label" class="font-semibold">Labels</label>
-    <Labels disabled="{disabled}" bind:labels="{$item.labels}" />
+    <Labels
+      disabled="{disabled}"
+      bind:labels="{$item.labels}"
+      options="{$labelList}" />
   </div>
 
   {#if !$item.isArticle}

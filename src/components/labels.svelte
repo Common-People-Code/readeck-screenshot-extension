@@ -4,32 +4,174 @@
   // SPDX-License-Identifier: GPL-3.0-only
   "use strict"
 
-  import "boxicons/svg/solid/bxs-x-circle.svg"
+  import Icon from "./icon.svelte"
 
+  /** @type {Array<string>} Label list */
   export let labels = []
+
+  /** @type {Array<string>} Existing labels for autocomplete */
+  export let options = []
+
+  /** @type {boolean} The element is disabled */
   export let disabled = false
 
-  let label
-  let labelElement
+  /** @type {string} Current label value */
+  let label = ""
+
+  /** @type {HTMLElement} Input element */
+  let inputElement
+
+  /** @type {HTMLElement} Option list wrapper */
+  let listElement
+
+  /** @type {boolean} Option list is visible */
+  let listVisible = false
+
+  let optionMouseDown = false
+
+  /** @type {Array<HTMLElement>} List of autocomplete elements (button) */
+  let _optionRefs = []
+
+  $: optionRefs = _optionRefs.filter(Boolean)
+  $: optionList = options.filter((x) => x.includes(label))
 
   /**
-   * addLabel adds a label to the list.
+   * onInputKeyUp handles the keyup event on the input field.
    *
-   * @param {Event} evt Event
+   * @param {KeyboardEvent} evt Event
    */
-  function addLabel(evt) {
-    evt.preventDefault()
-    if (!label || label.trim() == "") {
+  function onInputKeyUp(evt) {
+    switch (evt.key) {
+      case "Enter":
+        const selected = getSelected()
+        if (selected) {
+          evt.preventDefault()
+          pushLabel(selected.dataset["value"])
+        } else if (label) {
+          evt.preventDefault()
+          pushLabel(label)
+        }
+
+        break
+      case "Escape":
+        evt.preventDefault()
+        listVisible = false
+        break
+    }
+  }
+
+  /**
+   * onInputKeyDown handles the keydown event on the input field.
+   *
+   * @param {KeyboardEvent} evt Event
+   */
+  function onInputKeyDown(evt) {
+    let moveStep
+
+    switch (evt.key) {
+      case "ArrowDown":
+        moveStep = 1
+        break
+      case "PageDown":
+        moveStep = 5
+        break
+      case "ArrowUp":
+        moveStep = -1
+        break
+      case "PageUp":
+        moveStep = -5
+        break
+      case "Backspace":
+        if (!label) {
+          label = `${labels[labels.length - 1] || ""} `
+          labels = labels.slice(0, -1)
+        }
+        break
+    }
+
+    if (moveStep !== undefined) {
+      evt.preventDefault()
+      listVisible = true
+      moveSelection(moveStep)
+    }
+  }
+
+  /**
+   * onInputChange handles the input event ont the input field.
+   *
+   * @param {InputEvent} evt Event
+   */
+  function onInputChange(evt) {
+    optionRefs.forEach((e) => e.removeAttribute("aria-selected"))
+    listVisible = true
+  }
+
+  /**
+   * onInputBlur handles the blur event ont the input field.
+   *
+   * @param {FocusEvent} evt Event
+   */
+  function onInputBlur(evt) {
+    if (!optionMouseDown) {
+      listVisible = false
+    }
+  }
+
+  /**
+   * onListMouseDown handles the mousedown event on the option list.
+   *
+   * @param {MouseEvent} evt Event
+   */
+  function onListMouseDown(evt) {
+    optionMouseDown = true
+    evt.target.addEventListener(
+      "mouseup",
+      () => {
+        optionMouseDown = false
+      },
+      {once: true},
+    )
+  }
+
+  /**
+   * moveSelection select the next or previous option in the autocomplete list.
+   *
+   * @param {number} step Number of steps to move the selection.
+   */
+  function moveSelection(step) {
+    if (optionRefs.length == 0) {
+      return
+    }
+    const selected = getSelected()
+    const idx = optionRefs.indexOf(selected)
+
+    const sibling =
+      optionRefs[idx + step] ||
+      (step > 0 ? optionRefs[0] : optionRefs[optionRefs.length - 1])
+
+    if (!!selected) {
+      selected.removeAttribute("aria-selected")
+    }
+    sibling.setAttribute("aria-selected", "true")
+    sibling.scrollIntoView({behavior: "smooth", block: "center"})
+  }
+
+  /**
+   * pushLabel adds a label to the list.
+   *
+   * @param {string} value Label
+   */
+  function pushLabel(value) {
+    if (!value || value.trim() == "") {
       return
     }
 
-    labels = [...labels, label.trim()]
-      .filter((v, i, self) => {
-        return self.indexOf(v) === i
-      })
-      .toSorted()
+    labels = [...labels, value.trim()].filter((v, i, self) => {
+      return self.indexOf(v) === i
+    })
     label = ""
-    labelElement.focus()
+    inputElement.focus()
+    listVisible = false
   }
 
   /**
@@ -39,42 +181,104 @@
    */
   function removeLabel(label) {
     labels = labels.filter((v) => v != label)
-    labelElement.focus()
+    inputElement.focus()
+  }
+
+  /**
+   * getSelected returns the selected element, if any
+   *
+   * @returns {HTMLElement} Selected element
+   */
+  function getSelected() {
+    return optionRefs.find((e) => e.getAttribute("aria-selected") == "true")
   }
 </script>
 
-<form on:submit="{addLabel}" class="">
-  <ul class="inline mb-2">
-    {#each labels as label}
-      <li
-        class="inline-flex items-center text-sm bg-gray-100 py-1 px-1.5 mr-1 mb-1 border rounded-md">
-        {label}
+<div class="relative">
+  <div
+    class="form-input pr-0.5 min-h-11 focus-within:border-primary flex gap-1">
+    <ul class="grow flex gap-1 flex-wrap items-center overflow-hidden">
+      {#each labels as label}
+        <li
+          class="flex gap-1 items-center bg-blue-100 rounded max-w-full"
+          title="{label}">
+          <span class="pl-2 truncate">{label}</span>
+          <button
+            type="button"
+            class="py-[0.1rem] border-l border-blue-200 fill-red-900 enabled:hf:fill-red-700 enabled:hf:bg-blue-200 enabled:hf:ring-0 rounded-r"
+            disabled="{disabled}"
+            on:click|preventDefault="{() => removeLabel(label)}">
+            <Icon name="close" class="text-xl"></Icon>
+          </button>
+        </li>
+      {/each}
+      <li class="grow">
+        <input
+          class="w-full bg-transparent"
+          type="text"
+          id="label"
+          size="5"
+          disabled="{disabled}"
+          autocomplete="off"
+          bind:value="{label}"
+          bind:this="{inputElement}"
+          on:keyup="{onInputKeyUp}"
+          on:keydown="{onInputKeyDown}"
+          on:input="{onInputChange}"
+          on:blur="{onInputBlur}" />
+      </li>
+    </ul>
+    {#if options.length > 0}
+      <div class="flex items-center border-l">
         <button
           type="button"
-          disabled="{disabled}"
-          class="ml-1 fill-gray-600 enabled:hf:fill-red-700 rounded-full"
-          on:click="{() => removeLabel(label)}">
-          <span class="h-4 w-4">
-            <icon-bxs-x-circle></icon-bxs-x-circle>
-          </span>
+          tabindex="-1"
+          class="fill-gray-500 hf:fill-primary"
+          on:click="{() => {
+            listVisible = !listVisible
+            inputElement.focus()
+          }}">
+          {#if listVisible}
+            <Icon name="chevron-up" class="text-lg"></Icon>
+          {:else}
+            <Icon name="chevron-down" class="text-lg"></Icon>
+          {/if}
         </button>
-      </li>
-    {/each}
-  </ul>
-  <p class="flex gap-1 group">
-    <input
-      type="text"
-      id="label"
-      size="10"
-      disabled="{disabled}"
-      bind:value="{label}"
-      bind:this="{labelElement}"
-      placeholder="Add a label"
-      class="form-input flex-grow" />
-    <button
-      type="submit"
-      disabled="{disabled}"
-      class="btn text-sm whitespace-nowrap font-normal bg-gray-200 enabled:group-hfw:bg-primary enabled:hf:bg-primary-dark"
-      >Add label</button>
-  </p>
-</form>
+      </div>
+    {/if}
+  </div>
+
+  {#if listVisible}
+    <div
+      class="absolute z-50 border shadow-md bg-gray-light min-w-full max-w-full rounded"
+      on:mousedown="{onListMouseDown}">
+      <ul
+        class="max-h-44 overflow-y-auto"
+        role="listbox"
+        tabindex="-1"
+        bind:this="{listElement}">
+        {#each optionList as option, i}
+          <li
+            role="option"
+            class="block w-full max-w-full text-left p-1 truncate cursor-default hf:bg-primary hf:text-white aria-selected:bg-primary aria-selected:text-white"
+            data-value="{option}"
+            bind:this="{_optionRefs[i]}"
+            on:click="{() => pushLabel(option)}">
+            {option}
+          </li>
+        {/each}
+      </ul>
+      {#if !!label}
+        <span
+          role="button"
+          class="flex flex-wrap gap-1 w-full border-t p-2 items-center justify-center text-primary hf:text-primary-dark"
+          on:click="{() => pushLabel(label)}">
+          Add <strong class="truncate">{label}</strong>
+          (or press
+          <span class="inline-block p-0.5 rounded border bg-gray-50">Enter</span
+          >)
+        </span>
+      {/if}
+    </div>
+  {/if}
+</div>

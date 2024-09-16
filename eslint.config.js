@@ -42,8 +42,12 @@ module.exports = [
           definedTypes: [
             "Document",
             "Event",
+            "FocusEvent",
+            "KeyboardEvent",
             "HTMLElement",
             "HTMLImageElement",
+            "InputEvent",
+            "MouseEvent",
           ],
         },
       ],
