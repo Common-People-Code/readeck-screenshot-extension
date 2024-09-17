@@ -87,7 +87,7 @@
     disabled="{disabled}"
     type="text"
     id="title"
-    class="w-full form-input"
+    class="w-full form-input min-h-11"
     bind:value="{$item.title}" />
 
   <div class="mt-2 mb-4">

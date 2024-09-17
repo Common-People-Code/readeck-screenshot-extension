@@ -168,7 +168,7 @@
 </script>
 
 {#if item.state > States.Initial}
-  <div class="mb-2 border rounded {bgClass}">
+  <div class="border rounded {bgClass}">
     <div class="p-2 flex gap-2 items-center">
       {#if item.state != States.Error}
         <p class="grow truncate">

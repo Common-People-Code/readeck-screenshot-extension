@@ -57,25 +57,27 @@
 </script>
 
 <div class="h-screen flex flex-col bg-app-bg text-app-fg text-sm">
-  <div class="grow overflow-y-auto px-3 py-4 flex flex-col place-content-start">
+  <div class="grow overflow-y-auto pt-4 flex flex-col place-content-start">
     {#if !$hasPermissions}
-      <p class="mb-4">
-        Readeck needs your permission to access data remotely on any website,
-        for the following purposes:
-      </p>
+      <div class="px-3">
+        <p class="mb-4">
+          Readeck needs your permission to access data remotely on any website,
+          for the following purposes:
+        </p>
 
-      <ul class="mb-4 list-disc list-inside">
-        <li>Connect to Readeck</li>
-        <li>Retrieve the current page information</li>
-        <li>Fetch images</li>
-      </ul>
+        <ul class="mb-4 list-disc list-inside">
+          <li>Connect to Readeck</li>
+          <li>Retrieve the current page information</li>
+          <li>Fetch images</li>
+        </ul>
 
-      <p class="mb-4">This is only used to create a new bookmark.</p>
+        <p class="mb-4">This is only used to create a new bookmark.</p>
 
-      <button
-        on:click="{grantPermissions}"
-        class="w-full bg-primary hover:bg-primary-dark text-white font-semibold p-2 text-base rounded"
-        >Grant Permissions</button>
+        <button
+          on:click="{grantPermissions}"
+          class="w-full bg-primary hover:bg-primary-dark text-white font-semibold p-2 text-base rounded"
+          >Grant Permissions</button>
+      </div>
     {:else if !$token}
       <!-- If there's no configured token, the user must log-in -->
       <Login />
