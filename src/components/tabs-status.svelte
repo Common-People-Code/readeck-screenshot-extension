@@ -4,11 +4,10 @@
   // SPDX-License-Identifier: GPL-3.0-only
   "use strict"
 
-  import "boxicons/svg/solid/bxs-x-circle.svg"
-
+  import Icon from "./icon.svelte"
   import Progress from "./progress.svelte"
   import {savePage, getBookmark} from "../lib/readeck-api"
-  import {serverURL} from "../lib/store"
+  import {serverURL, labelList} from "../lib/store"
   import {States, navigateTo} from "../lib/tabs"
 
   /** @type {import("svelte/store").Writable<import("../lib/tabs").TabItem>} */
@@ -77,6 +76,10 @@
 
       $store.state = States.Done
       closeTimeout = setTimeout(close, 10000)
+
+      if (page.labels.length > 0) {
+        await labelList.refresh()
+      }
     } catch (e) {
       console.error(e)
       $store.state = States.Error
@@ -165,7 +168,7 @@
 </script>
 
 {#if item.state > States.Initial}
-  <div class="mb-2 border rounded {bgClass}">
+  <div class="border rounded {bgClass}">
     <div class="p-2 flex gap-2 items-center">
       {#if item.state != States.Error}
         <p class="grow truncate">
@@ -195,9 +198,7 @@
           type="button"
           class="fill-gray-600 hf:fill-red-700"
           on:click="{close}">
-          <span class="h-4 w-4">
-            <icon-bxs-x-circle></icon-bxs-x-circle>
-          </span>
+          <Icon name="close-circle" class="text-lg"></Icon>
         </button>
       {/if}
     </div>

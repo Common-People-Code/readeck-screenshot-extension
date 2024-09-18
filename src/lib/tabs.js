@@ -164,6 +164,7 @@ export class TabItem {
     this.contentType = ""
     this.isArticle = undefined
     this.isImage = false
+    this.labels = []
 
     if (!info) {
       return this

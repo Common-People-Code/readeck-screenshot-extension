@@ -6,28 +6,20 @@
 
   import browser from "webextension-polyfill"
   import {onMount} from "svelte"
-  import "boxicons/svg/solid/bxs-error.svg"
 
+  import Icon from "./icon.svelte"
   import Labels from "./labels.svelte"
-  import {connected} from "../lib/store"
+  import {connected, labelList} from "../lib/store"
   import {tabItems, States} from "../lib/tabs"
   import {allowedTypes} from "../consts"
-
-  let pageTitle = ""
 
   /** @type {number} */
   export let id
 
-  /** @type {string} */
-  export let title
-
-  /** @type {Array<string>} */
-  export let labels
-
-  let disabled = false
-
   /** @type {import("svelte/store").Writable<import("../lib/tabs").TabItem>} */
   let item
+
+  let disabled = false
 
   $: {
     if (!!id) {
@@ -62,10 +54,6 @@
     }
   }
 
-  // Set title when tabTitle changes (this can still be changed before saving)
-  $: pageTitle = $item.title
-  $: title = pageTitle
-
   // Disable the form during saving or when the user is not connected
   $: disabled = !$connected || $item.state > 0
 
@@ -89,8 +77,6 @@
     }
     // We only need to set the state to "Start" so the TabStatus component
     // picks it up and launch the saving process.
-    $item.title = title
-    $item.labels = labels
     $item.state = States.Start
   }
 </script>
@@ -101,18 +87,22 @@
     disabled="{disabled}"
     type="text"
     id="title"
-    class="w-full form-input"
-    bind:value="{title}" />
+    class="w-full form-input min-h-11"
+    bind:value="{$item.title}" />
 
   <div class="mt-2 mb-4">
     <label for="label" class="font-semibold">Labels</label>
-    <Labels disabled="{disabled}" bind:labels="{labels}" />
+    <Labels
+      disabled="{disabled}"
+      bind:labels="{$item.labels}"
+      options="{$labelList}" />
   </div>
 
   {#if !$item.isArticle}
     <div
-      class="flex gap-1 p-1 items-start my-6 bg-yellow-50 rounded border border-yellow-300 text-red-800">
-      <span class="fill-yellow-700"><icon-bxs-error></icon-bxs-error></span>
+      class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
+      <span class="fill-blue-700"
+        ><Icon name="info" class="text-2xl"></Icon></span>
       <p class="grow">
         This page doesn't seem to be an article. You may try to save a selection
         instead of the whole page if Readeck yields unexpected results.

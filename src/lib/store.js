@@ -6,7 +6,7 @@
 import browser from "webextension-polyfill"
 import {writable, get, derived} from "svelte/store"
 
-import {checkUser, deleteToken} from "./readeck-api"
+import {checkUser, deleteToken, getLabels} from "./readeck-api"
 
 /** @type {import("svelte/store").Writable<string>} */
 export const serverURL = writable("https://readeck.com/")
@@ -23,10 +23,31 @@ export const username = writable(null)
 /** @type {import("svelte/store").Writable<boolean>} */
 export const online = writable(false)
 
+/**
+ * labelList is a readable store of labels that can be refreshed if needed.
+ */
+export const labelList = (() => {
+  const {subscribe, set} = writable([])
+
+  return {
+    subscribe,
+    refresh: async () => {
+      set((await getLabels()).json.map((x) => x.name))
+    },
+  }
+})()
+
 export const connected = derived(
   [online, username],
   ([$online, $username]) => $online && !!$username,
 )
+
+online.subscribe(async (value) => {
+  // Refresh the label list when we go online
+  if (value) {
+    await labelList.refresh()
+  }
+})
 
 /**
  * loadSettings retrieves Readeck settings from the extension
@@ -34,7 +55,7 @@ export const connected = derived(
  *
  * @returns {Promise<void>}
  */
-async function loadSettings() {
+export async function loadSettings() {
   let r = await browser.storage.local.get("settings")
   if (typeof r.settings === "undefined") {
     return
@@ -53,7 +74,7 @@ async function loadSettings() {
  *
  * @returns {Promise<void>}
  */
-async function saveSettings() {
+export async function saveSettings() {
   return await browser.storage.local.set({
     settings: {
       serverURL: get(serverURL),
@@ -65,7 +86,7 @@ async function saveSettings() {
 /**
  * loadProfile loads the settings and check if the user can connect to Readeck
  */
-async function loadProfile() {
+export async function loadProfile() {
   online.set(false)
   username.set(null)
   tokenID.set(null)
@@ -93,7 +114,7 @@ async function loadProfile() {
 /**
  * logout removes the user information from the extension storage.
  */
-async function logout() {
+export async function logout() {
   await loadProfile()
   if (get(tokenID)) {
     await deleteToken()
@@ -113,7 +134,7 @@ async function logout() {
  * @param {string} serverURL Server to connect to
  * @returns {Promise<boolean>} true if permission is granted
  */
-async function grantApiPermission(serverURL) {
+export async function grantApiPermission(serverURL) {
   // The permission is {scheme}://{hostname}/*
   let url = new URL(serverURL)
   let hostPermission = `${url.protocol}//${url.hostname}/*`
@@ -128,5 +149,3 @@ async function grantApiPermission(serverURL) {
 
   return true
 }
-
-export {loadSettings, saveSettings, loadProfile, logout, grantApiPermission}

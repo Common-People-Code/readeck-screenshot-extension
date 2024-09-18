@@ -54,7 +54,7 @@
   }
 </script>
 
-<div>
+<div class="px-3">
   <h2 class="mb-2 text-lg font-semibold">Welcome to Readeck!</h2>
   <p class="mb-4">Please log-in to your Readeck server.</p>
 
