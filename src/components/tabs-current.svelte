@@ -31,7 +31,7 @@
 
   // Update page title from content script
   $: {
-    if (!$item.title) {
+    if (!$item.contentType) {
       if (!!$item.port) {
         $item.sendCommand("getInfo").then((r) => {
           item.update((v) => v.setInfo(r))

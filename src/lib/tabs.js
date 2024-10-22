@@ -6,12 +6,10 @@
 import browser from "webextension-polyfill"
 import {writable, get} from "svelte/store"
 
-import {imageTypes} from "../consts"
+import {imageTypes, allowedSchemes} from "../consts"
 
 /** writable store with the current tab ID */
 export const currentId = writable()
-
-const allowedSchemes = ["http:", "https:"]
 
 export const States = Object.freeze({
   Initial: 0,
@@ -175,6 +173,10 @@ export class TabItem {
 
     if (imageTypes.includes(this.contentType)) {
       this.isImage = true
+      this.title = ""
+    }
+
+    if (this.title == "") {
       this.title = new URL(this.tab.url).pathname.split("/").slice(-1)[0]
       this.title = this.title.replace(/\.(.*)$/, "").replace(/[_-]+/g, " ")
     }

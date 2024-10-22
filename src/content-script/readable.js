@@ -8,7 +8,7 @@
  */
 "use strict"
 
-import {imageTypes} from "../consts"
+import {imageTypes, textTypes} from "../consts"
 
 var REGEXPS = {
   // NOTE: These two regular expressions are duplicated in
@@ -40,7 +40,8 @@ const blockedHosts = [
  * @returns {boolean} true when Document may be an article
  */
 export function isArticle(doc) {
-  if (imageTypes.includes(doc.contentType)) {
+  // text/plain and images can be saved
+  if ([].concat(textTypes, imageTypes).includes(doc.contentType)) {
     return true
   }
 

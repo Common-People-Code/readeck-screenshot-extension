@@ -309,7 +309,7 @@ port.onMessage.addListener(async (m) => {
     switch (m.name) {
       case "getInfo":
         result = {
-          contentType: document.contentType,
+          contentType: document.contentType || "unknown",
           title: getArticleMetadata(document).title,
         }
         break

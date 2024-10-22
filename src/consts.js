@@ -5,6 +5,8 @@
 
 export const htmlTypes = ["text/html", "application/xhtml+xml"]
 
+export const textTypes = ["text/plain"]
+
 export const imageTypes = [
   "image/bmp",
   "image/gif",
@@ -16,4 +18,6 @@ export const imageTypes = [
   "image/svg+xml",
 ]
 
-export const allowedTypes = htmlTypes.concat(imageTypes)
+export const allowedTypes = htmlTypes.concat(textTypes, imageTypes)
+
+export const allowedSchemes = ["http:", "https:"]
