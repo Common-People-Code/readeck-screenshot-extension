@@ -29,14 +29,6 @@ function manifest(browser) {
       default_area: "navbar",
       default_popup: "action/index.html",
     },
-    commands: {
-      save: {
-        description: "Save the current page to Readeck",
-        suggested_key: {
-          default: "Alt+Shift+W",
-        },
-      },
-    },
     icons: {
       48: "icon48.png",
       96: "icon96.png",
