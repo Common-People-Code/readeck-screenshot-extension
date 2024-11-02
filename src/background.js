@@ -222,12 +222,3 @@ if (browser.commands !== undefined) {
     }
   })
 }
-
-// Set action popup on android
-browser.runtime.getPlatformInfo().then((info) => {
-  if (info.os == "android") {
-    browser.action.setPopup({
-      popup: "sidebar/index.html",
-    })
-  }
-})

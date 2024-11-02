@@ -27,15 +27,16 @@ function manifest(browser) {
         48: "icon48.png",
       },
       default_area: "navbar",
+      default_popup: "action/index.html",
     },
-    commands: setCommands(browser, {
+    commands: {
       save: {
         description: "Save the current page to Readeck",
         suggested_key: {
           default: "Alt+Shift+W",
         },
       },
-    }),
+    },
     icons: {
       48: "icon48.png",
       96: "icon96.png",
@@ -54,40 +55,13 @@ function manifest(browser) {
           strict_min_version: "115.0",
         },
       }
-      result.sidebar_action = {
-        default_title: "Readeck",
-        default_icon: {
-          48: "icon48.png",
-        },
-        default_panel: "sidebar/index.html",
-      }
       break
     case "chrome":
       result.background.service_worker = "dist/background.js"
-      result.permissions.push("sidePanel")
-      result.side_panel = {
-        default_path: "sidebar/index.html",
-      }
       break
   }
 
   return result
-}
-
-function setCommands(browser, commands) {
-  const action = {
-    description: "Toggle Readeck",
-    suggested_key: {
-      default: "Alt+Shift+R",
-    },
-  }
-
-  switch (browser) {
-    case "firefox":
-      return {_execute_sidebar_action: action, ...commands}
-    case "chrome":
-      return {_execute_action: action, ...commands}
-  }
 }
 
 module.exports = manifest

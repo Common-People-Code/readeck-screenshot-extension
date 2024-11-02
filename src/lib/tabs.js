@@ -30,12 +30,8 @@ export function navigateTo(evt) {
   evt.preventDefault()
   browser.tabs.create({url: evt.target.href})
 
-  // Close the action window on android
-  browser.runtime.getPlatformInfo().then((info) => {
-    if (info.os == "android") {
-      window.close()
-    }
-  })
+  // Close the action window
+  window.close()
 }
 
 /**
