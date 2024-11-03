@@ -1,7 +1,9 @@
+<!-- 
+SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
+
+SPDX-License-Identifier: GPL-3.0-only
+-->
 <script>
-  // SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
-  //
-  // SPDX-License-Identifier: GPL-3.0-only
   "use strict"
 
   import Icon from "./icon.svelte"
@@ -201,13 +203,13 @@
       {#each labels as label}
         <li
           class="flex gap-1 items-center bg-blue-100 rounded max-w-full"
-          title="{label}">
+          title={label}>
           <span class="pl-2 truncate">{label}</span>
           <button
             type="button"
             class="py-[0.1rem] border-l border-blue-200 fill-red-900 enabled:hf:fill-red-700 enabled:hf:bg-blue-200 enabled:hf:ring-0 rounded-r"
-            disabled="{disabled}"
-            on:click|preventDefault="{() => removeLabel(label)}">
+            disabled={disabled}
+            on:click|preventDefault={() => removeLabel(label)}>
             <Icon name="close" class="text-xl"></Icon>
           </button>
         </li>
@@ -218,14 +220,14 @@
           type="text"
           id="label"
           size="5"
-          disabled="{disabled}"
+          disabled={disabled}
           autocomplete="off"
-          bind:value="{label}"
-          bind:this="{inputElement}"
-          on:keyup="{onInputKeyUp}"
-          on:keydown="{onInputKeyDown}"
-          on:input="{onInputChange}"
-          on:blur="{onInputBlur}" />
+          bind:value={label}
+          bind:this={inputElement}
+          on:keyup={onInputKeyUp}
+          on:keydown={onInputKeyDown}
+          on:input={onInputChange}
+          on:blur={onInputBlur} />
       </li>
     </ul>
     {#if options.length > 0}
@@ -234,10 +236,10 @@
           type="button"
           tabindex="-1"
           class="fill-gray-500 hf:fill-primary"
-          on:click="{() => {
+          on:click={() => {
             listVisible = !listVisible
             inputElement.focus()
-          }}">
+          }}>
           {#if listVisible}
             <Icon name="chevron-up" class="text-lg"></Icon>
           {:else}
@@ -249,30 +251,35 @@
   </div>
 
   {#if listVisible}
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
       class="absolute z-50 border shadow-md bg-gray-light min-w-full max-w-full rounded"
-      on:mousedown="{onListMouseDown}">
+      on:mousedown={onListMouseDown}>
       <ul
         class="max-h-44 overflow-y-auto"
         role="listbox"
         tabindex="-1"
-        bind:this="{listElement}">
+        bind:this={listElement}>
         {#each optionList as option, i}
+          <!-- svelte-ignore a11y-role-has-required-aria-props -->
+          <!-- svelte-ignore a11y-click-events-have-key-events -->
           <li
             role="option"
             class="block w-full max-w-full text-left p-1 truncate cursor-default hf:bg-primary hf:text-white aria-selected:bg-primary aria-selected:text-white"
-            data-value="{option}"
-            bind:this="{_optionRefs[i]}"
-            on:click="{() => pushLabel(option)}">
+            data-value={option}
+            bind:this={_optionRefs[i]}
+            on:click={() => pushLabel(option)}>
             {option}
           </li>
         {/each}
       </ul>
       {#if !!label}
+        <!-- svelte-ignore a11y-interactive-supports-focus -->
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
         <span
           role="button"
           class="flex flex-wrap gap-1 w-full border-t p-2 items-center justify-center text-primary hf:text-primary-dark"
-          on:click="{() => pushLabel(label)}">
+          on:click={() => pushLabel(label)}>
           Add <strong class="truncate">{label}</strong>
           (or press
           <span class="inline-block p-0.5 rounded border bg-gray-50">Enter</span

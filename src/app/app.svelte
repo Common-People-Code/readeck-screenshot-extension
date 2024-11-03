@@ -1,8 +1,9 @@
-<script>
-  // SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
-  //
-  // SPDX-License-Identifier: GPL-3.0-only
+<!-- 
+SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
 
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<script>
   "use strict"
 
   import browser from "webextension-polyfill"
@@ -18,16 +19,16 @@
     username,
     connected,
   } from "../lib/store"
-  import {navigateTo} from "../lib/tabs"
+  import {navigateTo} from "../lib/tab"
   import Login from "./login.svelte"
-  import Main from "./main.svelte"
+  import Save from "./save.svelte"
 
+  /** @type {import("svelte/store").Writable<boolean>} True is extension has required permissions */
   const hasPermissions = writable()
 
   $: server = $serverURL
   $: domain = ((x) => {
-    const u = new URL(x)
-    return u.host
+    return new URL(x).host
   })($serverURL)
 
   onMount(async () => {
@@ -57,6 +58,11 @@
 </script>
 
 <div class="h-screen flex flex-col bg-app-bg text-app-fg text-sm">
+  <div class="p-3 bg-gray-100 border-b flex gap-2 items-center text-2xl">
+    <img alt="Readeck" src="../logo.svg" class="h-7 w-7" />
+    Readeck
+  </div>
+
   <div class="grow overflow-y-auto pt-4 flex flex-col place-content-start">
     {#if !$hasPermissions}
       <div class="px-3">
@@ -74,7 +80,7 @@
         <p class="mb-4">This is only used to create a new bookmark.</p>
 
         <button
-          on:click="{grantPermissions}"
+          on:click={grantPermissions}
           class="w-full bg-primary hover:bg-primary-dark text-white font-semibold p-2 text-base rounded"
           >Grant Permissions</button>
       </div>
@@ -82,7 +88,7 @@
       <!-- If there's no configured token, the user must log-in -->
       <Login />
     {:else}
-      <Main />
+      <Save />
     {/if}
   </div>
 
@@ -93,22 +99,22 @@
         <span class="grow">
           Connected as <strong>{$username}</strong> on
           <a
-            href="{server}"
-            on:click="{navigateTo}"
+            href={server}
+            on:click={navigateTo}
             class="text-primary font-semibold hf:text-primary-dark">{domain}</a>
         </span>
       {:else}
         <span class="grow">
           Your are not connected to <a
-            href="{server}"
-            on:click="{navigateTo}"
+            href={server}
+            on:click={navigateTo}
             class="text-primary font-semibold hf:text-primary-dark">{domain}</a>
         </span>
       {/if}
       <span>
         <button
           class="font-semibold bg-gray-200 hf:bg-gray-300 px-2 py-1 rounded"
-          on:click="{logout}">
+          on:click={logout}>
           Logout
         </button>
       </span>

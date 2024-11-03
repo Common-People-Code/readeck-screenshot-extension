@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: © 2024 Olivier Meunier <olivier@neokraft.net>
 
 SPDX-License-Identifier: GPL-3.0-only
 -->
-<svelte:options immutable="{true}" />
+<svelte:options immutable={true} />
 
 <script context="module">
   const icons = {
@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
 </script>
 
 <script>
+  "use strict"
   import {onMount} from "svelte"
 
   export let name
@@ -35,6 +36,6 @@ SPDX-License-Identifier: GPL-3.0-only
 {:else}
   <span
     class="inline leading-none relative h-[1em] top-[-0.08em] [&_svg]:inline [&_svg]:h-[1em] [&_svg]:w-[1em] {className}"
-    bind:this="{container}">
+    bind:this={container}>
   </span>
 {/if}

@@ -226,7 +226,7 @@ async function getPage() {
 
   // Collect page headers
   rsp = await rsp
-  sendProgress(90)
+  sendProgress(75)
   page.headers = {}
   for (let [k, v] of rsp.headers) {
     k = k.toLowerCase()
