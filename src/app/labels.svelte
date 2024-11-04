@@ -35,7 +35,9 @@ SPDX-License-Identifier: GPL-3.0-only
   let _optionRefs = []
 
   $: optionRefs = _optionRefs.filter(Boolean)
-  $: optionList = options.filter((x) => x.includes(label))
+  $: optionList = options
+    .map((x) => x.toLocaleLowerCase())
+    .filter((x) => x.includes(label.toLocaleLowerCase()))
 
   /**
    * onInputKeyUp handles the keyup event on the input field.
