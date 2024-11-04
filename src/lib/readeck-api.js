@@ -110,7 +110,7 @@ export async function savePage(page) {
 /**
  * getBookmark retrieves a bookmark by its ID.
  *
- * @param {number} id Bookmark ID
+ * @param {string} id Bookmark ID
  * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
 export async function getBookmark(id) {
@@ -124,6 +124,30 @@ export async function getBookmark(id) {
         Accept: "application/json",
         Authorization: `Bearer ${get(token)}`,
       },
+    },
+  })
+}
+
+/**
+ * updateBookmark performs an update of a given bookmark.
+ *
+ * @param {string} id Bookmark ID
+ * @param {object} params Patch parameters
+ * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
+ */
+export async function updateBookmark(id, params) {
+  return await browser.runtime.sendMessage({
+    type: "readeck-api",
+    serverURL: get(serverURL),
+    path: `api/bookmarks/${id}`,
+    params: {
+      method: "PATCH",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${get(token)}`,
+      },
+      body: JSON.stringify(params),
     },
   })
 }

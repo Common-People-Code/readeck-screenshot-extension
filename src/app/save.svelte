@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <script>
   "use strict"
 
-  import {savePage, getBookmark} from "../lib/readeck-api"
+  import {savePage, getBookmark, updateBookmark} from "../lib/readeck-api"
   import {currentTab} from "../lib/tab"
   import {connected, labelList, serverURL} from "../lib/store"
   import Icon from "./icon.svelte"
@@ -28,13 +28,34 @@ SPDX-License-Identifier: GPL-3.0-only
   let isArticle = false
   let labels = []
   let progress = 0
-  let bookmarkLink = ""
+  let bookmarkID = ""
+  let isArchived = undefined
+  let isMarked = undefined
   let error = ""
 
   /** @type {Promise<import("../content-script/content-script").PageObj>} */
   let page
 
   $: disabled = !$connected || state != States.Initial
+  $: bookmarkLink = new URL(`bookmarks/${bookmarkID}`, $serverURL).toString()
+
+  $: favoriteIcon = isMarked ? "favorite-on" : "favorite-off"
+  $: favoriteLabel = isMarked ? "Remove from favorites" : "Add to favorites"
+  $: archiveIcon = isArchived ? "archive-on" : "archive-off"
+  $: archiveLabel = isArchived ? "Remove from archive" : "Add to archive"
+
+  $: {
+    if (bookmarkID && (isArchived !== undefined || isMarked !== undefined)) {
+      const params = {}
+      if (isArchived !== undefined) {
+        params["is_archived"] = isArchived
+      }
+      if (isMarked !== undefined) {
+        params["is_marked"] = isMarked
+      }
+      updateBookmark(bookmarkID, params)
+    }
+  }
 
   $: {
     if (state != States.Saving) {
@@ -45,6 +66,8 @@ SPDX-License-Identifier: GPL-3.0-only
       title = ""
       contentType = ""
       isArticle = false
+      isArchived = undefined
+      isMarked = undefined
       labels = []
     }
   }
@@ -123,10 +146,7 @@ SPDX-License-Identifier: GPL-3.0-only
     }
     progress += 5
     if (rsp.json.loaded) {
-      bookmarkLink = new URL(
-        `bookmarks/${rsp.headers["bookmark-id"]}`,
-        $serverURL,
-      ).toString()
+      bookmarkID = rsp.headers["bookmark-id"]
       return
     }
     await new Promise((resolve, reject) => {
@@ -198,7 +218,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <Progress progress={Math.min(100, progress)}></Progress>
     {:else if state == States.Done}
       <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
-      {#if bookmarkLink}
+      {#if bookmarkID}
         <p class="my-4 text-center">
           <a
             href={bookmarkLink}
@@ -206,6 +226,23 @@ SPDX-License-Identifier: GPL-3.0-only
             class="text-primary font-semibold hf:text-primary-dark"
             >Open in Readeck</a>
         </p>
+
+        <ul class="my-4 flex gap-2">
+          <li>
+            <button
+              on:click={() => (isMarked = !isMarked)}
+              class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white">
+              <Icon name={favoriteIcon} class="fill-current"></Icon>
+              {favoriteLabel}</button>
+          </li>
+          <li>
+            <button
+              on:click={() => (isArchived = !isArchived)}
+              class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white"
+              ><Icon name={archiveIcon} class="fill-current"></Icon>
+              {archiveLabel}</button>
+          </li>
+        </ul>
       {/if}
     {:else if state == States.Error}
       <h1 class="text-2xl text-center text-red-700">
