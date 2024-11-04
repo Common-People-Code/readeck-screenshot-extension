@@ -6,6 +6,8 @@ SPDX-License-Identifier: GPL-3.0-only
 <script>
   "use strict"
 
+  import browser from "webextension-polyfill"
+
   import {savePage, getBookmark, updateBookmark} from "../lib/readeck-api"
   import {currentTab} from "../lib/tab"
   import {connected, labelList, serverURL} from "../lib/store"
@@ -104,6 +106,18 @@ SPDX-License-Identifier: GPL-3.0-only
         }
       })
       page = $currentTab.sendCommand("getPage")
+
+      // Open a port that can be used by the background script
+      // to trigger the save action directly.
+      const port = await browser.runtime.connect({
+        name: "readeck-popup",
+      })
+      port.onMessage.addListener(async (msg) => {
+        if (msg == "saveNow") {
+          await port.disconnect()
+          save()
+        }
+      })
     }
   })
 

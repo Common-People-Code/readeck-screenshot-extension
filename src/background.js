@@ -169,6 +169,22 @@ async function fetchResource(src) {
   }
 }
 
+/**
+ * autoSave opens the addon's popup and listens (once) for its connection
+ * port. Once connected, it sends a message for immediate saving.
+ */
+function autoSave() {
+  browser.action.openPopup()
+  const f = (port) => {
+    if (port.name != "readeck-popup") {
+      return
+    }
+    port.postMessage("saveNow")
+    browser.runtime.onConnect.removeListener(f)
+  }
+  browser.runtime.onConnect.addListener(f)
+}
+
 browser.runtime.onMessage.addListener((message) => {
   switch (message.type) {
     case "readeck-api":
@@ -185,16 +201,12 @@ browser.runtime.onMessage.addListener((message) => {
   }
 })
 
-browser.action.onClicked.addListener(() => {
-  // Note: we only need this for Firefox.
-  if (browser.sidebarAction !== undefined) {
-    browser.sidebarAction.toggle()
-  }
-})
-
-if (browser.sidePanel !== undefined) {
-  // For chrome, we must set the panel behavior.
-  browser.sidePanel
-    .setPanelBehavior({openPanelOnActionClick: true})
-    .catch((error) => console.error(error))
+if (browser.commands !== undefined) {
+  browser.commands.onCommand.addListener((name) => {
+    switch (name) {
+      case "save":
+        autoSave()
+        break
+    }
+  })
 }
