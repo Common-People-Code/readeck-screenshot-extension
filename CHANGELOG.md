@@ -1,6 +1,10 @@
 # Changelog
 
-## [2.2.0]
+## [2.2.1] - 2024-11-04
+### Fixed
+- Case insensitive label autocomplete would turn items to lowercase
+
+## [2.2.0] - 2024-11-04
 ### Added
 - Support for text/plain processing
 - Favorite and archive button after saving a bookmark
