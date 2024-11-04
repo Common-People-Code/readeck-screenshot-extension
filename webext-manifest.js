@@ -14,7 +14,7 @@ function manifest(browser) {
     version: pkg.version,
     description: pkg.description,
     author: `${pkg.author.name} <${pkg.author.email}>`,
-    permissions: ["activeTab", "scripting", "storage"],
+    permissions: ["activeTab", "contextMenus", "scripting", "storage"],
     host_permissions: ["http://*/*", "https://*/*"],
     background: {},
     content_scripts: [],

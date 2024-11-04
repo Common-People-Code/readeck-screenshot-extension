@@ -4,6 +4,7 @@
 
 "use strict"
 import browser from "webextension-polyfill"
+import {allowedSchemes} from "./consts"
 
 /**
  * @typedef ApiResult
@@ -185,6 +186,36 @@ function autoSave() {
   browser.runtime.onConnect.addListener(f)
 }
 
+/**
+ * toggleAddon toggles the addon (action icon and context menu) when a page
+ * can be saved.
+ *
+ * @param {number} tabId Tab ID
+ */
+async function toggleAddon(tabId) {
+  let canSave = false
+  try {
+    const res = await browser.scripting.executeScript({
+      target: {tabId: tabId, allFrames: false},
+      args: [allowedSchemes],
+      func: (s) => {
+        return s.includes(document.location.protocol)
+      },
+    })
+    canSave = res[0].result
+  } catch (e) {}
+
+  if (browser.contextMenus !== undefined) {
+    browser.contextMenus.update("open-readeck", {visible: canSave})
+    browser.contextMenus.update("save-to-readeck", {visible: canSave})
+  }
+  if (!canSave) {
+    browser.action.disable(tabId)
+  } else {
+    browser.action.enable(tabId)
+  }
+}
+
 browser.runtime.onMessage.addListener((message) => {
   switch (message.type) {
     case "readeck-api":
@@ -210,3 +241,45 @@ if (browser.commands !== undefined) {
     }
   })
 }
+
+// Create the context menu
+if (browser.contextMenus !== undefined) {
+  browser.runtime.onInstalled.addListener(async (details) => {
+    await browser.contextMenus.removeAll()
+    browser.contextMenus.create({
+      id: "open-readeck",
+      title: "Open...",
+      visible: false,
+    })
+    browser.contextMenus.create({
+      id: "save-to-readeck",
+      title: "Save now...",
+      visible: false,
+    })
+  })
+
+  browser.contextMenus.onClicked.addListener((info) => {
+    switch (info.menuItemId) {
+      case "open-readeck":
+        browser.action.openPopup()
+        break
+      case "save-to-readeck":
+        autoSave()
+        break
+    }
+  })
+}
+
+// Listen to tab changes so we can toggle the addon and context menu
+browser.tabs.onActivated.addListener(async ({tabId}) => {
+  toggleAddon(tabId)
+})
+browser.tabs.onUpdated.addListener((tabId) => {
+  toggleAddon(tabId)
+})
+;(async () => {
+  const tabs = await browser.tabs.query({active: true, currentWindow: true})
+  if (tabs.length > 0) {
+    toggleAddon(tabs[0].id)
+  }
+})()
