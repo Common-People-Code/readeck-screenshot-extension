@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.1.0] - 2024-09-18
+### Added
+- Autocompletion on the label field
+
+## [2.0.4] - 2024-09-12
+### Added
+- Firefox for Android compatibility
+
+## [2.0.3] - 2024-09-11
+### Changed
+- Default save shortcut to Alt+Shift+W
+
+## [2.0.2] - 2024-09-11
+### Fixed
+- Chrome button behavior
+
+## [2.0.1] - 2024-09-11
+### Added
+- Save shortcut
+
 ## [2.0.0] - 2024-09-09
 ### Changed
 - New layout with a sidebar
