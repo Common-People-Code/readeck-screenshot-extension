@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- Support for text/plain processing
+- Favorite and archive button after saving a bookmark
+- Keyboard shortcuts to open the popup
+- Keyboard shortcuts to save directly
+- Context menu for opening the popup or save directly
+- Case insensitive autocomplete
+- Suggest labels from the page's keywords
+
+### Changed
+- Replaced the sidebar with a popup action
+
 ## [2.1.0] - 2024-09-18
 ### Added
 - Autocompletion on the label field
