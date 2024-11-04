@@ -310,7 +310,7 @@ port.onMessage.addListener(async (m) => {
       case "getInfo":
         result = {
           contentType: document.contentType || "unknown",
-          title: getArticleMetadata(document).title,
+          ...getArticleMetadata(document),
         }
         break
       case "isArticle":
