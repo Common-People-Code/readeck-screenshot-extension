@@ -1,8 +1,9 @@
-<script>
-  // SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
-  //
-  // SPDX-License-Identifier: GPL-3.0-only
+<!-- 
+SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
 
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<script>
   "use strict"
 
   import {logIn} from "../lib/readeck-api"
@@ -22,6 +23,8 @@
   serverURL.subscribe((value) => {
     server = value
   })
+
+  $: canLogin = server != "" && username != "" && password != ""
 
   /**
    * apiLogin calls Readeck API to log the user in. It retrieves
@@ -65,14 +68,14 @@
     </div>
   {/if}
 
-  <form class="my-2" on:submit|preventDefault="{apiLogin}">
+  <form class="my-2" on:submit|preventDefault={apiLogin} disabled={!canLogin}>
     <div class="mb-2">
       <label for="username" class="font-semibold">Username</label>
       <input
         type="text"
         id="username"
         class="w-full form-input"
-        bind:value="{username}" />
+        bind:value={username} />
     </div>
     <div class="mb-2">
       <label for="password" class="font-semibold">Password</label>
@@ -80,7 +83,7 @@
         type="password"
         id="password"
         class="w-full form-input"
-        bind:value="{password}" />
+        bind:value={password} />
     </div>
     <div class="mb-6">
       <label for="server" class="font-semibold">Server URL</label>
@@ -88,11 +91,12 @@
         type="server"
         id="server"
         class="w-full form-input"
-        bind:value="{server}" />
+        bind:value={server} />
     </div>
 
     <div>
-      <button type="submit" class="w-full btn">Login</button>
+      <button type="submit" class="w-full btn" disabled={!canLogin}
+        >Login</button>
     </div>
   </form>
 </div>

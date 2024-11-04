@@ -4,22 +4,12 @@
 "use strict"
 
 import browser from "webextension-polyfill"
-import {writable, get} from "svelte/store"
+import {get, writable} from "svelte/store"
 
 import {imageTypes, allowedSchemes} from "../consts"
 
-/** writable store with the current tab ID */
-export const currentId = writable()
-
-export const States = Object.freeze({
-  Initial: 0,
-  Start: 1,
-  Loading: 2,
-  Ready: 3,
-  Saving: 4,
-  Done: 5,
-  Error: 6,
-})
+/** @type {import("svelte/store").Writable<TabItem>} */
+export const currentTab = writable()
 
 /**
  * navigateTo opens a new browser tab with the event's target URL.
@@ -30,12 +20,8 @@ export function navigateTo(evt) {
   evt.preventDefault()
   browser.tabs.create({url: evt.target.href})
 
-  // Close the action window on android
-  browser.runtime.getPlatformInfo().then((info) => {
-    if (info.os == "android") {
-      window.close()
-    }
-  })
+  // Close the action window
+  window.close()
 }
 
 /**
@@ -54,27 +40,6 @@ export class TabItem {
 
     /** @type {browser.Runtime.Port | null} */
     this.port = null
-
-    /** @type {number} */
-    this.state = States.Initial
-
-    /** @type {number} */
-    this.progress = 0
-
-    /** @type {boolean} */
-    this.isArticle = undefined
-
-    /** @type {boolean} */
-    this.isImage = false
-
-    /** @type {string} */
-    this.contentType = ""
-
-    /** @type {string} */
-    this.title = ""
-
-    /** @type {Array<string>} */
-    this.labels = []
   }
 
   /**
@@ -238,9 +203,7 @@ export class TabItem {
         resolve(null)
       }
     })
-    if (this.port !== null) {
-      this.canSave = true
-    }
+    this.canSave = this.port !== null
   }
 
   /**
@@ -257,143 +220,37 @@ export class TabItem {
   }
 }
 
-// eslint-disable-next-line jsdoc/require-returns
-/**
- * createStore returns a readable store that contains a list of writable stores.
- * Each item is a TabItem made writable so we can subscribe to individual
- * tab item and perform changes on them when needed.
- */
-function createStore() {
-  const {subscribe, update} = writable([])
-
-  return {
-    subscribe,
-
-    /**
-     * add adds a new writable TabItem to the store.
-     * The entry is a writable store. If it already exists, it's
-     * updated with the new tab.
-     *
-     * @param {browser.Tabs.Tab} tab Browser tab
-     */
-    add: async (tab) => {
-      if (!tab.id) {
-        return
-      }
-      let item
-
-      // Retrieve existing item, if any
-      subscribe((items) => {
-        item = items.find((x) => get(x).tab.id == tab.id)
-      })()
-
-      if (!item) {
-        // If it's a new item, create it and push it to the list
-        item = writable(new TabItem(tab))
-        update((items) => {
-          items.push(item)
-          return items
-        })
-      } else {
-        // Otherwise, update the linked tab
-        item.update((value) => {
-          value.tab = tab
-          value.setInfo()
-          return value
-        })
-      }
-
-      // Connect and update
-      const v = get(item)
-      await v.connect()
-      item.update(() => v)
-    },
-
-    /**
-     * delete removes a tab from the store by a given id.
-     *
-     * @param {number} id Tab ID
-     */
-    delete: (id) => {
-      update((items) => items.filter((x) => get(x).tab.id != id))
-    },
-
-    /**
-     * byId returns a sub store containing the tab item identified by its id.
-     *
-     * @param {number} id Tab ID
-     * @returns {import("svelte/store").Writable<TabItem>} Promise of TabItem
-     */
-    byId: (id) => {
-      let value
-      subscribe((items) => {
-        value = items.find((x) => get(x).tab.id == id)
-      })()
-      if (!!value) {
-        return value
-      }
-      return null
-    },
-  }
-}
-
-export const tabItems = createStore()
-
-// Start the tab listeners and initialize tab list in the store.
+// Start the tab listener
 ;(async () => {
-  // Our extension sidebar has one different instance per window.
-  // We can then limit the tabs we work on to the current window only.
-  let currentWindow = 1 // windows API is not available on Android, 1 seems to be the default
-  if (browser.windows !== undefined) {
-    currentWindow = (await browser.windows.getCurrent()).id
+  browser.tabs.onActivated.addListener(async ({tabId}) => {
+    const tab = await browser.tabs.get(tabId)
+    let item = get(currentTab)
+    if (item === undefined) {
+      item = new TabItem(tab)
+    } else {
+      item.tab = tab
+    }
+    await item.connect()
+    currentTab.update(() => item)
+  })
+
+  browser.tabs.onUpdated.addListener(async (tabId) => {
+    const tab = await browser.tabs.get(tabId)
+    let item = get(currentTab)
+    item.tab = tab
+    await item.connect()
+    currentTab.update(() => item)
+  })
+
+  // Initialize current tab
+  const tabs = await browser.tabs.query({
+    active: true,
+    currentWindow: true,
+  })
+  if (tabs.length > 0) {
+    const item = new TabItem(tabs[0])
+    currentTab.set(item)
+    await item.connect()
+    currentTab.update(() => item)
   }
-
-  // Add new tabs to the list
-  browser.tabs.onCreated.addListener(async (tab) => {
-    if (currentWindow != tab.windowId) {
-      return
-    }
-    await tabItems.add(tab)
-  })
-
-  // Remove closed tabs from the list
-  browser.tabs.onRemoved.addListener((tabId, {windowId}) => {
-    if (currentWindow != windowId) {
-      return
-    }
-    tabItems.delete(tabId)
-  })
-
-  // Update tab changes
-  browser.tabs.onUpdated.addListener(async (_tabId, _changeInfo, tab) => {
-    if (currentWindow != tab.windowId) {
-      return
-    }
-    await tabItems.add(tab)
-  })
-
-  // Remove tab when detached (to a new window)
-  browser.tabs.onDetached.addListener((tabId, {oldWindowId}) => {
-    if (currentWindow != oldWindowId) {
-      return
-    }
-    tabItems.delete(tabId)
-  })
-
-  // Set the active tab
-  browser.tabs.onActivated.addListener(({tabId, windowId}) => {
-    if (currentWindow != windowId) {
-      return
-    }
-    currentId.set(tabId)
-  })
-
-  // Load the initial tablist
-  const tabs = await browser.tabs.query({currentWindow: true})
-  tabs.forEach(async (tab) => {
-    await tabItems.add(tab)
-    if (tab.active) {
-      currentId.set(tab.id)
-    }
-  })
 })()

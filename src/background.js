@@ -4,6 +4,7 @@
 
 "use strict"
 import browser from "webextension-polyfill"
+import {allowedSchemes} from "./consts"
 
 /**
  * @typedef ApiResult
@@ -170,17 +171,49 @@ async function fetchResource(src) {
 }
 
 /**
- * saveTab sends a save-tab message that can be handled by the extension sidebar.
+ * autoSave opens the addon's popup and listens (once) for its connection
+ * port. Once connected, it sends a message for immediate saving.
+ */
+function autoSave() {
+  browser.action.openPopup()
+  const f = (port) => {
+    if (port.name != "readeck-popup") {
+      return
+    }
+    port.postMessage("saveNow")
+    browser.runtime.onConnect.removeListener(f)
+  }
+  browser.runtime.onConnect.addListener(f)
+}
+
+/**
+ * toggleAddon toggles the addon (action icon and context menu) when a page
+ * can be saved.
  *
  * @param {number} tabId Tab ID
  */
-async function saveTab(tabId) {
+async function toggleAddon(tabId) {
+  let canSave = false
   try {
-    await browser.runtime.sendMessage({
-      type: "save-tab",
-      tabId: tabId,
+    const res = await browser.scripting.executeScript({
+      target: {tabId: tabId, allFrames: false},
+      args: [allowedSchemes],
+      func: (s) => {
+        return s.includes(document.location.protocol)
+      },
     })
+    canSave = res[0].result
   } catch (e) {}
+
+  if (browser.contextMenus !== undefined) {
+    browser.contextMenus.update("open-readeck", {visible: canSave})
+    browser.contextMenus.update("save-to-readeck", {visible: canSave})
+  }
+  if (!canSave) {
+    browser.action.disable(tabId)
+  } else {
+    browser.action.enable(tabId)
+  }
 }
 
 browser.runtime.onMessage.addListener((message) => {
@@ -199,35 +232,54 @@ browser.runtime.onMessage.addListener((message) => {
   }
 })
 
-browser.action.onClicked.addListener(() => {
-  // Note: we only need this for Firefox.
-  if (browser.sidebarAction !== undefined) {
-    browser.sidebarAction.toggle()
-  }
-})
-
-if (browser.sidePanel !== undefined) {
-  // For chrome, we must set the panel behavior.
-  browser.sidePanel
-    .setPanelBehavior({openPanelOnActionClick: true})
-    .catch((error) => console.error(error))
-}
-
 if (browser.commands !== undefined) {
-  browser.commands.onCommand.addListener((name, tab) => {
+  browser.commands.onCommand.addListener((name) => {
     switch (name) {
       case "save":
-        saveTab(tab.id)
+        autoSave()
         break
     }
   })
 }
 
-// Set action popup on android
-browser.runtime.getPlatformInfo().then((info) => {
-  if (info.os == "android") {
-    browser.action.setPopup({
-      popup: "sidebar/index.html",
+// Create the context menu
+if (browser.contextMenus !== undefined) {
+  browser.runtime.onInstalled.addListener(async (details) => {
+    await browser.contextMenus.removeAll()
+    browser.contextMenus.create({
+      id: "open-readeck",
+      title: "Open...",
+      visible: false,
     })
-  }
+    browser.contextMenus.create({
+      id: "save-to-readeck",
+      title: "Save now...",
+      visible: false,
+    })
+  })
+
+  browser.contextMenus.onClicked.addListener((info) => {
+    switch (info.menuItemId) {
+      case "open-readeck":
+        browser.action.openPopup()
+        break
+      case "save-to-readeck":
+        autoSave()
+        break
+    }
+  })
+}
+
+// Listen to tab changes so we can toggle the addon and context menu
+browser.tabs.onActivated.addListener(async ({tabId}) => {
+  toggleAddon(tabId)
 })
+browser.tabs.onUpdated.addListener((tabId) => {
+  toggleAddon(tabId)
+})
+;(async () => {
+  const tabs = await browser.tabs.query({active: true, currentWindow: true})
+  if (tabs.length > 0) {
+    toggleAddon(tabs[0].id)
+  }
+})()

@@ -1,0 +1,286 @@
+<!-- 
+SPDX-FileCopyrightText: © 2023 Olivier Meunier <olivier@neokraft.net>
+
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<script>
+  "use strict"
+
+  import browser from "webextension-polyfill"
+
+  import {savePage, getBookmark, updateBookmark} from "../lib/readeck-api"
+  import {currentTab} from "../lib/tab"
+  import {connected, labelList, serverURL} from "../lib/store"
+  import Icon from "./icon.svelte"
+  import Labels from "./labels.svelte"
+  import Progress from "./progress.svelte"
+  import {imageTypes} from "../consts"
+  import {navigateTo} from "../lib/tab"
+
+  const States = Object.freeze({
+    Initial: 0,
+    Saving: 1,
+    Done: 2,
+    Error: 3,
+  })
+
+  let state = States.Initial
+  let title = ""
+  let contentType = ""
+  let isArticle = false
+  let keywords = []
+  let labels = []
+  let progress = 0
+  let bookmarkID = ""
+  let isArchived = undefined
+  let isMarked = undefined
+  let error = ""
+
+  /** @type {Promise<import("../content-script/content-script").PageObj>} */
+  let page
+
+  $: disabled = !$connected || state != States.Initial
+  $: bookmarkLink = new URL(`bookmarks/${bookmarkID}`, $serverURL).toString()
+
+  $: favoriteIcon = isMarked ? "favorite-on" : "favorite-off"
+  $: favoriteLabel = isMarked ? "Remove from favorites" : "Add to favorites"
+  $: archiveIcon = isArchived ? "archive-on" : "archive-off"
+  $: archiveLabel = isArchived ? "Remove from archive" : "Add to archive"
+
+  $: {
+    if (bookmarkID && (isArchived !== undefined || isMarked !== undefined)) {
+      const params = {}
+      if (isArchived !== undefined) {
+        params["is_archived"] = isArchived
+      }
+      if (isMarked !== undefined) {
+        params["is_marked"] = isMarked
+      }
+      updateBookmark(bookmarkID, params)
+    }
+  }
+
+  $: {
+    if (state != States.Saving) {
+      progress = 0
+    }
+
+    if (state == States.Initial) {
+      title = ""
+      contentType = ""
+      isArticle = false
+      isArchived = undefined
+      isMarked = undefined
+      labels = []
+    }
+  }
+
+  // Watch current tab changes. (if switching tab while the popup is open)
+  // This resets the state and start loading the page and images in the background.
+  // That way, we just need to wait on the [page] promise beforing save the page in
+  // Readeck.
+  currentTab.subscribe(async () => {
+    if ($currentTab.id && $currentTab.port) {
+      state = States.Initial
+
+      isArticle = await $currentTab.sendCommand("isArticle")
+      const info = await $currentTab.sendCommand("getInfo")
+
+      contentType = info.contentType
+      title = info.title
+      keywords = info.keywords
+      labels = []
+
+      // Don't use the browser's generated title for images
+      if (imageTypes.includes(contentType)) {
+        title = ""
+      }
+
+      // No title (image or text/plain), make one from the URL path
+      if (title == "") {
+        title = new URL($currentTab.url).pathname.split("/").slice(-1)[0]
+        title = title.replace(/\.(.*)$/, "").replace(/[_-]+/g, " ")
+      }
+
+      // Get the content in the background
+      $currentTab.port.onMessage.addListener((m) => {
+        if (m.type == "progress") {
+          progress = m.value
+        }
+      })
+      page = $currentTab.sendCommand("getPage")
+
+      // Open a port that can be used by the background script
+      // to trigger the save action directly.
+      const port = await browser.runtime.connect({
+        name: "readeck-popup",
+      })
+      port.onMessage.addListener(async (msg) => {
+        if (msg == "saveNow") {
+          await port.disconnect()
+          save()
+        }
+      })
+    }
+  })
+
+  /**
+   * save saves the page in Readeck
+   */
+  async function save() {
+    state = States.Saving
+    try {
+      const payload = await page
+      payload.title = title
+      payload.labels = labels
+      const rsp = await savePage(payload)
+      if (rsp.error) {
+        throw new Error(rsp.error)
+      }
+      const id = rsp.headers["bookmark-id"]
+      await checkBookmark(id)
+      state = States.Done
+    } catch (e) {
+      state = States.Error
+      error = e.message
+      console.error(e)
+    } finally {
+      progress = 100
+    }
+  }
+
+  /**
+   * checkBookmark checks the loading status of a bookmark against Readeck API.
+   * It performs the same request as long as the bookmark is not in a loaded state.
+   *
+   * @param {number} id Bookmark's ID
+   * @returns {Promise<void>}
+   */
+  async function checkBookmark(id) {
+    let rsp = await getBookmark(id)
+    if (rsp.error) {
+      throw new Error(rsp.error)
+    }
+    progress += 5
+    if (rsp.json.loaded) {
+      bookmarkID = rsp.headers["bookmark-id"]
+      return
+    }
+    await new Promise((resolve, reject) => {
+      setTimeout(async () => {
+        try {
+          await checkBookmark(id)
+          resolve()
+        } catch (e) {
+          reject(e)
+        }
+      }, 1000)
+    })
+  }
+</script>
+
+<div class="flex-grow px-3 flex flex-col justify-center items-center">
+  {#if $currentTab.canSave}
+    {#if state == States.Initial}
+      <div>
+        <label for="title" class="block font-semibold">Title</label>
+        <input
+          disabled={disabled}
+          type="text"
+          id="title"
+          class="w-full form-input min-h-11"
+          bind:value={title} />
+
+        <div class="mt-2 mb-4">
+          <span class="flex gap-2">
+            <label for="label" class="font-semibold">Labels</label>
+            {#if keywords.length > 0}
+              <div class="ml-auto">
+                <button
+                  type="button"
+                  class="font-semibold text-primary hf:text-primary-dark"
+                  on:click={() => {
+                    labels = [...new Set(labels.concat(keywords))]
+                  }}>Use page keywords</button>
+              </div>
+            {/if}
+          </span>
+          <Labels
+            disabled={disabled}
+            bind:labels={labels}
+            options={$labelList} />
+        </div>
+
+        {#if !isArticle}
+          <div
+            class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
+            <span class="fill-blue-700"
+              ><Icon name="info" class="text-2xl"></Icon></span>
+            <p class="grow">
+              This page doesn't seem to be an article. You may try to save a
+              selection instead of the whole page if Readeck yields unexpected
+              results.
+            </p>
+          </div>
+        {/if}
+
+        <button disabled={disabled} class="w-full btn" on:click={save}
+          >Save this page</button>
+
+        <div class="my-4">
+          <h2 class="font-semibold text-base">Save the entire page</h2>
+          <p>
+            Click on the button above to retrieve and save this page to Readeck.
+          </p>
+        </div>
+
+        <div class="mb-8">
+          <h2 class="font-semibold text-base">Save selections</h2>
+          <p>
+            Alternatively, you can select one or several parts of the page to
+            restrict what you want Readeck to save for you.
+          </p>
+        </div>
+      </div>
+    {:else if state == States.Saving}
+      <h1 class="mb-4 text-2xl text-center">Saving Bookmark</h1>
+      <Progress progress={Math.min(100, progress)}></Progress>
+    {:else if state == States.Done}
+      <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
+      {#if bookmarkID}
+        <p class="my-4 text-center">
+          <a
+            href={bookmarkLink}
+            on:click={navigateTo}
+            class="text-primary font-semibold hf:text-primary-dark"
+            >Open in Readeck</a>
+        </p>
+
+        <ul class="my-4 flex gap-2">
+          <li>
+            <button
+              on:click={() => (isMarked = !isMarked)}
+              class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white">
+              <Icon name={favoriteIcon} class="fill-current"></Icon>
+              {favoriteLabel}</button>
+          </li>
+          <li>
+            <button
+              on:click={() => (isArchived = !isArchived)}
+              class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white"
+              ><Icon name={archiveIcon} class="fill-current"></Icon>
+              {archiveLabel}</button>
+          </li>
+        </ul>
+      {/if}
+    {:else if state == States.Error}
+      <h1 class="text-2xl text-center text-red-700">
+        Something went wrong :-(
+      </h1>
+      <p class="my-4">The extension could not save this page.</p>
+      <p class="font-semibold">{error}</p>
+    {/if}
+  {:else}
+    <p class="font-semibold text-red-700">You cannot save this page</p>
+  {/if}
+</div>

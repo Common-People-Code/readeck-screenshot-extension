@@ -321,6 +321,9 @@ function getJSONLD(doc) {
         if (parsed.publisher && typeof parsed.publisher.name === "string") {
           metadata.siteName = parsed.publisher.name.trim()
         }
+        if (parsed.keywords !== undefined && Array.isArray(parsed.keywords)) {
+          metadata.keywords = parsed.keywords
+        }
         return
       } catch (err) {
         console.error(err)
@@ -348,7 +351,7 @@ function getArticleMetadata(doc) {
 
   // name is a single value
   var namePattern =
-    /^\s*(?:(dc|dcterm|og|twitter|weibo:(article|webpage))\s*[\.:]\s*)?(author|creator|description|title|site_name)\s*$/i
+    /^\s*(?:(dc|dcterm|og|twitter|weibo:(article|webpage))\s*[\.:]\s*)?(author|creator|description|keywords|title|site_name)\s*$/i
 
   // Find description tags.
   _forEachNode(metaElements, function (element) {
@@ -426,6 +429,13 @@ function getArticleMetadata(doc) {
   metadata.byline = _unescapeHtmlEntities(metadata.byline)
   metadata.excerpt = _unescapeHtmlEntities(metadata.excerpt)
   metadata.siteName = _unescapeHtmlEntities(metadata.siteName)
+
+  // get keywords
+  metadata.keywords =
+    jsonld.keywords ||
+    ((values["keywords"] || "").split(/\s*,\s*/) || []).filter(
+      (x) => x.trim() != "",
+    )
 
   return metadata
 }

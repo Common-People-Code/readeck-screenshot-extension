@@ -10,7 +10,7 @@
   "bracketSameLine": true,
 
   "svelteSortOrder" : "options-scripts-markup-styles",
-  "svelteStrictMode": true,
+  "svelteStrictMode": false,
   "svelteAllowShorthand": false,
   "svelteIndentScriptAndStyle": true
 }
