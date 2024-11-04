@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.2.0]
 ### Added
 - Support for text/plain processing
 - Favorite and archive button after saving a bookmark
