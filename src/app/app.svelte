@@ -31,6 +31,14 @@ SPDX-License-Identifier: GPL-3.0-only
     return new URL(x).host
   })($serverURL)
 
+  // On anything else than android, set the popup size
+  browser.runtime.getPlatformInfo().then((info) => {
+    if (info.os != "android") {
+      document.body.style.width = "375px"
+      document.body.style.minHeight = "520px"
+    }
+  })
+
   onMount(async () => {
     hasPermissions.subscribe((value) => {
       if (value) {
