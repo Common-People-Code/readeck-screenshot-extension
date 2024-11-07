@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.2.2] - 2024-11-7
+### Fixed
+- Popup width on Firefox for Android
+
 ## [2.2.1] - 2024-11-04
 ### Fixed
 - Case insensitive label autocomplete would turn items to lowercase
