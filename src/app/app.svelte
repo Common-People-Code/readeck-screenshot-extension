@@ -113,7 +113,7 @@ SPDX-License-Identifier: GPL-3.0-only
         </span>
       {:else}
         <span class="grow">
-          Your are not connected to <a
+          You are not connected to <a
             href={server}
             on:click={navigateTo}
             class="text-primary font-semibold hf:text-primary-dark">{domain}</a>
