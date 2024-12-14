@@ -8,6 +8,7 @@ export const htmlTypes = ["text/html", "application/xhtml+xml"]
 export const textTypes = ["text/plain"]
 
 export const imageTypes = [
+  "image/avif",
   "image/bmp",
   "image/gif",
   "image/x-icon",

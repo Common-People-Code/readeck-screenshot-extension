@@ -114,42 +114,6 @@ export class TabItem {
   }
 
   /**
-   * setInfo (re)sets the tab information. It clears some information that
-   * would be updated later when the component catches changes.
-   *
-   * @param {object | undefined} info Information object
-   * @param {string} [info.contentType] Content-Type
-   * @param {string} [info.title] Title
-   * @returns {TabItem} This instance
-   */
-  setInfo(info) {
-    this.title = ""
-    this.contentType = ""
-    this.isArticle = undefined
-    this.isImage = false
-    this.labels = []
-
-    if (!info) {
-      return this
-    }
-
-    this.contentType = info.contentType
-    this.title = info.title
-
-    if (imageTypes.includes(this.contentType)) {
-      this.isImage = true
-      this.title = ""
-    }
-
-    if (this.title == "") {
-      this.title = new URL(this.tab.url).pathname.split("/").slice(-1)[0]
-      this.title = this.title.replace(/\.(.*)$/, "").replace(/[_-]+/g, " ")
-    }
-
-    return this
-  }
-
-  /**
    * connect creates the communication port for passing commands and receive events.
    *
    * @returns {Promise<void>}

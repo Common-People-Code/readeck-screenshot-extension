@@ -131,6 +131,14 @@ SPDX-License-Identifier: GPL-3.0-only
     state = States.Saving
     try {
       const payload = await page
+
+      // Retrieve page's headers
+      const pageRsp = await fetch(payload.url)
+      for (let [k, v] of pageRsp.headers) {
+        payload.headers[k.toLowerCase] = v
+      }
+      progress = 75
+
       payload.title = title
       payload.labels = labels
       const rsp = await savePage(payload)

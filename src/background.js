@@ -90,16 +90,6 @@ async function savePage(url, params, page) {
     }
   }
 
-  if (page.isImage) {
-    // If the document is an image, we fetch it and replace its body and headers with
-    // the request result. We then ensure the prefetch list is empty even though it
-    // doesn't matter much.
-    const rsp = await fetchResource(page.url)
-    page.content = await rsp.body
-    page.headers = rsp.headers
-    page.prefetch = []
-  }
-
   // Add main resource (the page)
   form.append(
     "resource",

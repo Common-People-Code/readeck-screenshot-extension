@@ -125,9 +125,6 @@ async function getPage() {
     prefetch: [],
   }
 
-  // Start fetching page headers (they're collected later)
-  let rsp = fetch(url)
-
   // Load all lazy images
   let count = 0
   const allImages = Array.from(document.images)
@@ -224,14 +221,6 @@ async function getPage() {
   // Set the finall document
   page.content = doc.documentElement.outerHTML
 
-  // Collect page headers
-  rsp = await rsp
-  sendProgress(75)
-  page.headers = {}
-  for (let [k, v] of rsp.headers) {
-    k = k.toLowerCase()
-    page.headers[k.toLowerCase()] = v
-  }
   // Always set the content-type encoding to utf-8
   page.headers["content-type"] = "text/html; charset=utf-8"
 
