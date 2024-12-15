@@ -1,5 +1,10 @@
 # Changelog
 
+### [2.2.3] - 2024-12-15
+### Fixed
+- Typo in connection message, by [@mark-pitblado](https://codeberg.org/mark-pitblado)
+- Bug with page headers not always retrieved and leading to a global error
+
 ## [2.2.2] - 2024-11-7
 ### Fixed
 - Popup width on Firefox for Android
