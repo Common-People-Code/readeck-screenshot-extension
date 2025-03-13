@@ -196,8 +196,7 @@ async function toggleAddon(tabId) {
   } catch (e) {}
 
   if (browser.contextMenus !== undefined) {
-    browser.contextMenus.update("open-readeck", {visible: canSave})
-    browser.contextMenus.update("save-to-readeck", {visible: canSave})
+    browser.contextMenus.update("readeck", {visible: canSave})
   }
   if (!canSave) {
     browser.action.disable(tabId)
@@ -236,15 +235,25 @@ if (browser.commands !== undefined) {
 if (browser.contextMenus !== undefined) {
   browser.runtime.onInstalled.addListener(async (details) => {
     await browser.contextMenus.removeAll()
-    browser.contextMenus.create({
-      id: "open-readeck",
-      title: "Open...",
-      visible: false,
+    const p = browser.contextMenus.create({
+      id: "readeck",
+      visible: true,
+      title: "Readeck",
+      contexts: ["page", "link", "image"],
     })
     browser.contextMenus.create({
-      id: "save-to-readeck",
-      title: "Save now...",
-      visible: false,
+      parentId: p,
+      id: "open-readeck",
+      title: "Open...",
+      visible: true,
+      contexts: ["page", "link", "image"],
+    })
+    browser.contextMenus.create({
+      parentId: p,
+      id: "save-page",
+      title: "Save this page",
+      visible: true,
+      contexts: ["page"],
     })
   })
 
@@ -253,7 +262,7 @@ if (browser.contextMenus !== undefined) {
       case "open-readeck":
         browser.action.openPopup()
         break
-      case "save-to-readeck":
+      case "save-page":
         autoSave()
         break
     }
