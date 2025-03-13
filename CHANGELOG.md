@@ -1,6 +1,14 @@
 # Changelog
 
-### [2.2.3] - 2024-12-15
+## [2.3.0] - 2025-03-13
+### Fixed
+- Ignore tabs when they update while not being active.
+
+### Changed
+- Improved context menus
+- Detailed progress information while saving
+
+## [2.2.3] - 2024-12-15
 ### Fixed
 - Typo in connection message, by [@mark-pitblado](https://codeberg.org/mark-pitblado)
 - Bug with page headers not always retrieved and leading to a global error
