@@ -24,6 +24,12 @@ SPDX-License-Identifier: GPL-3.0-only
     Error: 3,
   })
 
+  const SavingStates = Object.freeze({
+    Content: 0,
+    Saving: 1,
+    Saved: 2,
+  })
+
   let state = States.Initial
   let title = ""
   let contentType = ""
@@ -31,6 +37,7 @@ SPDX-License-Identifier: GPL-3.0-only
   let keywords = []
   let labels = []
   let progress = 0
+  let savingState = SavingStates.Content
   let bookmarkID = ""
   let isArchived = undefined
   let isMarked = undefined
@@ -82,6 +89,7 @@ SPDX-License-Identifier: GPL-3.0-only
   currentTab.subscribe(async () => {
     if ($currentTab.id && $currentTab.port) {
       state = States.Initial
+      savingState = SavingStates.Content
 
       isArticle = await $currentTab.sendCommand("isArticle")
       const info = await $currentTab.sendCommand("getInfo")
@@ -141,10 +149,12 @@ SPDX-License-Identifier: GPL-3.0-only
 
       payload.title = title
       payload.labels = labels
+      savingState = SavingStates.Saving
       const rsp = await savePage(payload)
       if (rsp.error) {
         throw new Error(rsp.error)
       }
+      savingState = SavingStates.Saved
       const id = rsp.headers["bookmark-id"]
       await checkBookmark(id)
       state = States.Done
@@ -253,6 +263,16 @@ SPDX-License-Identifier: GPL-3.0-only
     {:else if state == States.Saving}
       <h1 class="mb-4 text-2xl text-center">Saving Bookmark</h1>
       <Progress progress={Math.min(100, progress)}></Progress>
+      <p class="mt-4 text-lg text-center">
+        {#if savingState == SavingStates.Content}
+          Processing content
+        {:else if savingState == SavingStates.Saving}
+          Saving page.
+        {:else if savingState == SavingStates.Saved}
+          Bookmark saved.<br />
+          Waiting for Readeck's link.
+        {/if}
+      </p>
     {:else if state == States.Done}
       <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
       {#if bookmarkID}
