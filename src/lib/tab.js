@@ -200,6 +200,12 @@ export class TabItem {
 
   browser.tabs.onUpdated.addListener(async (tabId) => {
     const tab = await browser.tabs.get(tabId)
+    if (!tab.active) {
+      // We don't care of non active tabs refreshing their content
+      // in the background.
+      return
+    }
+
     let item = get(currentTab)
     item.tab = tab
     await item.connect()
