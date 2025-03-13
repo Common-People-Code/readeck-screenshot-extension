@@ -69,6 +69,7 @@ webext-run-chrome:
 	test -d $(CHROME_PROFILE) || mkdir $(CHROME_PROFILE)
 	$(WEB_EXT) run -s $(ADDON) \
 		--chromium-profile $(CHROME_PROFILE) \
+		--chromium-binary $(CHROME_CMD) \
 		--target chromium \
 		--keep-profile-changes \
 		--browser-console \
@@ -81,6 +82,11 @@ moz-run: source-build
 .PHONY: moz-lint
 moz-lint:
 	$(WEB_EXT) lint -s $(ADDON)
+
+.PHONY: chrome-run
+chrome-run: export TARGET_BROWSER=chrome
+chrome-run: source-build
+	${MAKE} -j2 source-watch webext-run-chrome
 
 .PHONY: release-sources
 release-sources:
