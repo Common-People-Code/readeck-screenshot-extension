@@ -47,6 +47,10 @@ function manifest(browser) {
       48: "icon48.png",
       96: "icon96.png",
     },
+    options_ui: {
+      page: "settings.html",
+      open_in_tab: false,
+    },
   }
 
   switch (browser) {

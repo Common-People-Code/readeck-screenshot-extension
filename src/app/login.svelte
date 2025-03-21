@@ -88,7 +88,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <div class="mb-6">
       <label for="server" class="font-semibold">Server URL</label>
       <input
-        type="server"
+        type="text"
         id="server"
         class="w-full form-input"
         bind:value={server} />

@@ -27,6 +27,7 @@ function js_bundle(done) {
   const files = [
     //
     "src/main.js",
+    "src/settings.js",
     "src/background.js",
     "src/content-script/content-script.js",
   ]

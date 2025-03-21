@@ -23,6 +23,9 @@ export const username = writable(null)
 /** @type {import("svelte/store").Writable<boolean>} */
 export const online = writable(false)
 
+/** @type {import("svelte/store").Writable<string>} */
+export const connError = writable("")
+
 /**
  * labelList is a readable store of labels that can be refreshed if needed.
  */
@@ -45,6 +48,7 @@ export const connected = derived(
 online.subscribe(async (value) => {
   // Refresh the label list when we go online
   if (value) {
+    connError.set("")
     await labelList.refresh()
   }
 })
@@ -98,15 +102,12 @@ export async function loadProfile() {
   }
 
   let rsp = await checkUser()
-  if (!rsp.ok && rsp.status === 0) {
+  if (!rsp.ok || rsp.status === 0) {
+    connError.set(rsp.error)
     return
   }
 
   online.set(true)
-  if (!rsp.ok) {
-    return
-  }
-
   username.set(rsp.json.user.username)
   tokenID.set(rsp.json.provider.id)
 }
