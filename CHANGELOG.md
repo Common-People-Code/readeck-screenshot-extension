@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.0] - 2025-03-21
+### Added
+- Extension options dialog
+
 ## [2.3.0] - 2025-03-13
 ### Fixed
 - Ignore tabs when they update while not being active.
