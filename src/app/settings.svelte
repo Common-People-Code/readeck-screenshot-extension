@@ -43,12 +43,12 @@ SPDX-License-Identifier: GPL-3.0-only
   }
 </script>
 
-<div class="max-w-screen-sm min-h-screen mx-auto py-4">
+<div class="max-w-screen-sm min-h-screen mx-auto py-4 text-app-fg text-sm">
   <div class="p-3 bg-gray-100 border-b flex gap-2 items-center text-2xl">
     <img alt="Readeck" src="logo.svg" class="h-7 w-7" />
     Readeck Settings
   </div>
-  <div class="bg-gray-50 px-3">
+  <div class="bg-app-bg px-3">
     <div class="grow overflow-y-auto pt-4 flex flex-col place-content-start">
       {#if !$hasPermissions}
         <div class="px-3">

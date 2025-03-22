@@ -35,7 +35,7 @@ SPDX-License-Identifier: GPL-3.0-only
 </script>
 
 <div>
-  <h2 class="text-lg mb-2 font-semibold">
+  <h2 class="text-base mb-2 font-semibold">
     Status:
     {#if $connected}
       <span class="text-green-700 font-bold">connected</span>
@@ -57,7 +57,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <p class="text-red-700">{$connError}</p>
   {/if}
 
-  <h2 class="text-lg mt-6 mb-2 font-semibold">Update parameters</h2>
+  <h2 class="text-base mt-6 mb-2 font-semibold">Update parameters</h2>
 
   <form class="my-2" on:submit|preventDefault={credentialsUpdate}>
     {#if !!_error}
@@ -92,7 +92,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </div>
   </form>
   {#if $connected}
-    <h2 class="text-lg mt-6 mb-2 font-semibold">Logout</h2>
+    <h2 class="text-base mt-6 mb-2 font-semibold">Logout</h2>
     <div class="my-4">
       <p class="mb-2">
         If you'd wish to disconnect and remove this token from Readeck, you can
