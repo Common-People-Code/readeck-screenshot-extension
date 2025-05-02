@@ -105,6 +105,17 @@ function cleanupDocument(doc) {
 }
 
 /**
+ * isSelection returns true when at least one selection is present
+ * on the page.
+ *
+ * @returns {boolean} Selection status
+ */
+function isSelection() {
+  const selection = window.getSelection()
+  return selection.type.toLowerCase() == "range" && selection.rangeCount > 0
+}
+
+/**
  * getPage returns the page information ready to send to the worker process.
  *
  * @returns {Promise<PageObj>} The page information
@@ -137,9 +148,8 @@ async function getPage() {
   )
 
   // Retrieve a copy of the document
-  const selection = window.getSelection()
   let doc
-  if (selection.type.toLowerCase() == "range" && selection.rangeCount > 0) {
+  if (isSelection()) {
     doc = getSelection()
     page.fromSelection = true
   } else {
@@ -301,6 +311,9 @@ port.onMessage.addListener(async (m) => {
           contentType: document.contentType || "unknown",
           ...getArticleMetadata(document),
         }
+        break
+      case "isSelection":
+        result = isSelection()
         break
       case "isArticle":
         result = isArticle(document)

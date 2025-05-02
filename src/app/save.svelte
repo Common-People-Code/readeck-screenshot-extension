@@ -34,6 +34,8 @@ SPDX-License-Identifier: GPL-3.0-only
   let title = ""
   let contentType = ""
   let isArticle = false
+  let isImage = false
+  let isSelection = false
   let keywords = []
   let labels = []
   let progress = 0
@@ -76,10 +78,30 @@ SPDX-License-Identifier: GPL-3.0-only
       title = ""
       contentType = ""
       isArticle = false
+      isImage = false
+      isSelection = false
       isArchived = undefined
       isMarked = undefined
       labels = []
     }
+  }
+
+  /**
+   * getTitle returns a title, either the submited text or the URL's filename
+   * without its extension.
+   *
+   * @param {string} text Original title
+   * @param {string} url Resource URL
+   * @returns {string} Title
+   */
+  function getTitle(text, url) {
+    text = text.trim()
+    if (text != "") {
+      return text
+    }
+    text = new URL(url).pathname.split("/").slice(-1)[0]
+    text = text.replace(/\.(.*)$/, "").replace(/[_-]+/g, " ")
+    return decodeURIComponent(text)
   }
 
   // Watch current tab changes. (if switching tab while the popup is open)
@@ -92,23 +114,22 @@ SPDX-License-Identifier: GPL-3.0-only
       savingState = SavingStates.Content
 
       isArticle = await $currentTab.sendCommand("isArticle")
+      isSelection = await $currentTab.sendCommand("isSelection")
       const info = await $currentTab.sendCommand("getInfo")
 
       contentType = info.contentType
       title = info.title
       keywords = info.keywords
       labels = []
+      isImage = imageTypes.includes(contentType)
 
       // Don't use the browser's generated title for images
-      if (imageTypes.includes(contentType)) {
+      if (isImage) {
         title = ""
       }
 
       // No title (image or text/plain), make one from the URL path
-      if (title == "") {
-        title = new URL($currentTab.url).pathname.split("/").slice(-1)[0]
-        title = title.replace(/\.(.*)$/, "").replace(/[_-]+/g, " ")
-      }
+      title = getTitle(title, $currentTab.url)
 
       // Get the content in the background
       $currentTab.port.onMessage.addListener((m) => {
@@ -124,9 +145,29 @@ SPDX-License-Identifier: GPL-3.0-only
         name: "readeck-popup",
       })
       port.onMessage.addListener(async (msg) => {
-        if (msg == "saveNow") {
-          await port.disconnect()
-          save()
+        switch (msg.id) {
+          case "set-image":
+            // Set the page to a new promise with the image's URL and title
+            // and add the URL to the prefetch list.
+            title = getTitle("", msg.url)
+            page = new Promise((resolve) => {
+              resolve({
+                url: msg.url,
+                prefetch: [msg.url],
+                title: title,
+                metadata: {},
+                headers: {},
+                content: "",
+                labels: [],
+                fromSelection: false,
+              })
+            })
+            isImage = true
+            break
+          case "save-page":
+            await port.disconnect()
+            save()
+            break
         }
       })
     }
@@ -143,7 +184,7 @@ SPDX-License-Identifier: GPL-3.0-only
       // Retrieve page's headers
       const pageRsp = await fetch(payload.url)
       for (let [k, v] of pageRsp.headers) {
-        payload.headers[k.toLowerCase] = v
+        payload.headers[k.toLowerCase()] = v
       }
       progress = 75
 
@@ -200,7 +241,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <div class="flex-grow px-3 flex flex-col justify-center items-center">
   {#if $currentTab.canSave}
     {#if state == States.Initial}
-      <div>
+      <div class="w-full">
         <label for="title" class="block font-semibold">Title</label>
         <input
           disabled={disabled}
@@ -229,7 +270,7 @@ SPDX-License-Identifier: GPL-3.0-only
             options={$labelList} />
         </div>
 
-        {#if !isArticle}
+        {#if !isArticle && !isSelection}
           <div
             class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
             <span class="fill-blue-700"
@@ -242,23 +283,33 @@ SPDX-License-Identifier: GPL-3.0-only
           </div>
         {/if}
 
-        <button disabled={disabled} class="w-full btn" on:click={save}
-          >Save this page</button>
+        <button disabled={disabled} class="w-full btn" on:click={save}>
+          {#if isImage}
+            Save this image
+          {:else if isSelection}
+            Save this selection
+          {:else}
+            Save this page
+          {/if}
+        </button>
 
-        <div class="my-4">
-          <h2 class="font-semibold text-base">Save the entire page</h2>
-          <p>
-            Click on the button above to retrieve and save this page to Readeck.
-          </p>
-        </div>
+        {#if !isSelection && !isImage}
+          <div class="my-4">
+            <h2 class="font-semibold text-base">Save the entire page</h2>
+            <p>
+              Click on the button above to retrieve and save this page to
+              Readeck.
+            </p>
+          </div>
 
-        <div class="mb-8">
-          <h2 class="font-semibold text-base">Save selections</h2>
-          <p>
-            Alternatively, you can select one or several parts of the page to
-            restrict what you want Readeck to save for you.
-          </p>
-        </div>
+          <div class="mb-8">
+            <h2 class="font-semibold text-base">Save selections</h2>
+            <p>
+              Alternatively, you can select one or several parts of the page to
+              restrict what you want Readeck to save for you.
+            </p>
+          </div>
+        {/if}
       </div>
     {:else if state == States.Saving}
       <h1 class="mb-4 text-2xl text-center">Saving Bookmark</h1>

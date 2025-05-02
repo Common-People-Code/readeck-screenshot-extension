@@ -91,14 +91,18 @@ async function savePage(url, params, page) {
   }
 
   // Add main resource (the page)
-  form.append(
-    "resource",
-    new Blob([
-      JSON.stringify({url: page.url, headers: page.headers}),
-      "\n",
-      page.content,
-    ]),
-  )
+  // only if the resource is not to be prefetched later,
+  // as in a direct image save.
+  if (!page.prefetch.includes(page.url)) {
+    form.append(
+      "resource",
+      new Blob([
+        JSON.stringify({url: page.url, headers: page.headers}),
+        "\n",
+        page.content,
+      ]),
+    )
+  }
 
   // Add other resources, if any
   await Promise.all(
@@ -161,16 +165,20 @@ async function fetchResource(src) {
 }
 
 /**
- * autoSave opens the addon's popup and listens (once) for its connection
- * port. Once connected, it sends a message for immediate saving.
+ * openPopup opens the addon's popup and waits for its connection port.
+ * Once it's ready it calls the onReady callback with the obtained port.
+ *
+ * @param {function(browser.Runtime.Port):void} onReady Called when popup is ready
  */
-function autoSave() {
+function openPopup(onReady) {
   browser.action.openPopup()
   const f = (port) => {
     if (port.name != "readeck-popup") {
       return
     }
-    port.postMessage("saveNow")
+    if (typeof onReady == "function") {
+      onReady(port)
+    }
     browser.runtime.onConnect.removeListener(f)
   }
   browser.runtime.onConnect.addListener(f)
@@ -225,7 +233,9 @@ if (browser.commands !== undefined) {
   browser.commands.onCommand.addListener((name) => {
     switch (name) {
       case "save":
-        autoSave()
+        openPopup((port) => {
+          port.postMessage({id: "save-page"})
+        })
         break
     }
   })
@@ -239,14 +249,14 @@ if (browser.contextMenus !== undefined) {
       id: "readeck",
       visible: true,
       title: "Readeck",
-      contexts: ["page", "link", "image"],
+      contexts: ["page", "link", "image", "selection"],
     })
     browser.contextMenus.create({
       parentId: p,
       id: "open-readeck",
       title: "Open...",
       visible: true,
-      contexts: ["page", "link", "image"],
+      contexts: ["page", "link", "image", "selection"],
     })
     browser.contextMenus.create({
       parentId: p,
@@ -255,15 +265,50 @@ if (browser.contextMenus !== undefined) {
       visible: true,
       contexts: ["page"],
     })
+    browser.contextMenus.create({
+      parentId: p,
+      id: "save-selection",
+      title: "Save this selection",
+      visible: true,
+      contexts: ["selection"],
+    })
+    browser.contextMenus.create({
+      parentId: p,
+      id: "save-image",
+      title: "Save this image",
+      visible: true,
+      contexts: ["image"],
+    })
   })
 
   browser.contextMenus.onClicked.addListener((info) => {
     switch (info.menuItemId) {
       case "open-readeck":
-        browser.action.openPopup()
+        let onReady
+        if (info.mediaType == "image") {
+          onReady = (port) => {
+            port.postMessage({
+              id: "set-image",
+              url: info.srcUrl,
+            })
+          }
+        }
+        openPopup(onReady)
         break
+      case "save-selection":
       case "save-page":
-        autoSave()
+        openPopup((port) => {
+          port.postMessage({id: "save-page"})
+        })
+        break
+      case "save-image":
+        openPopup((port) => {
+          port.postMessage({
+            id: "set-image",
+            url: info.srcUrl,
+          })
+          port.postMessage({id: "save-page"})
+        })
         break
     }
   })
