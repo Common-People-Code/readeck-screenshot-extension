@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.4.2] - 2025-05-02
+### Added
+- Context menu to save an image
+- Context menu to save a selection
+
+## [2.4.1] - 2025-03-22
+### Changed
+- Smaller font size on the preferences dialog
+
 ## [2.4.0] - 2025-03-21
 ### Added
 - Extension options dialog
