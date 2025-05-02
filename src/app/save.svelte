@@ -270,7 +270,7 @@ SPDX-License-Identifier: GPL-3.0-only
             options={$labelList} />
         </div>
 
-        {#if !isArticle && !isSelection}
+        {#if !isArticle && !isSelection && !isImage}
           <div
             class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
             <span class="fill-blue-700"

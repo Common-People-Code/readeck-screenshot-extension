@@ -58,7 +58,7 @@ webext-run-firefox:
 		--devtools \
 		--url $(START_URL)
 
-.PHONY: webext-run-fenix
+.PHONY: webext-run-android
 webext-run-android:
 	$(WEB_EXT) run -s $(ADDON) \
 		--target firefox-android \
