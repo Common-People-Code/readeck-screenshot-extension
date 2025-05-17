@@ -5,6 +5,8 @@
 "use strict"
 import browser from "webextension-polyfill"
 import {allowedSchemes} from "./consts"
+import {serverURL, loadSettings} from "./lib/store"
+import {get} from "svelte/store"
 
 /**
  * @typedef ApiResult
@@ -215,6 +217,26 @@ async function toggleAddon(tabId) {
 
 browser.runtime.onMessage.addListener((message) => {
   switch (message.type) {
+    case "ping":
+      return new Promise((resolve, reject) => {
+        let from
+        try {
+          from = new URL(message.from)
+        } catch (e) {
+          reject("invalid from URL")
+        }
+
+        loadSettings()
+          .catch(() => reject)
+          .then(() => {
+            const url = new URL(get(serverURL))
+            if (url.host == from.host) {
+              resolve(true)
+              return
+            }
+            reject("not on readeck instance")
+          })
+      })
     case "readeck-api":
       return readeckApiCall(
         new URL(message.path, message.serverURL).toString(),

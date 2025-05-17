@@ -17,7 +17,13 @@ function manifest(browser) {
     permissions: ["activeTab", "contextMenus", "scripting", "storage"],
     host_permissions: ["http://*/*", "https://*/*"],
     background: {},
-    content_scripts: [],
+    content_scripts: [
+      {
+        matches: ["http://*/*", "https://*/*"],
+        js: ["dist/ping.js"],
+        run_at: "document_end",
+      },
+    ],
     content_security_policy: {
       extension_pages: "script-src 'self'",
     },
