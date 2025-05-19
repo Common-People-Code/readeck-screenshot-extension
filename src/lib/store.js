@@ -65,11 +65,9 @@ export async function loadSettings() {
     return
   }
 
+  token.set(r.settings.token)
   if (r.settings.serverURL) {
     serverURL.set(r.settings.serverURL)
-  }
-  if (r.settings.token) {
-    token.set(r.settings.token)
   }
 }
 

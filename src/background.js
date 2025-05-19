@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 "use strict"
-import browser from "webextension-polyfill"
-import {allowedSchemes} from "./consts"
-import {serverURL, loadSettings} from "./lib/store"
 import {get} from "svelte/store"
+import browser from "webextension-polyfill"
+
+import {allowedSchemes} from "./consts"
+import {loadSettings, serverURL, token} from "./lib/store"
 
 /**
  * @typedef ApiResult
@@ -194,49 +195,39 @@ function openPopup(onReady) {
  */
 async function toggleAddon(tabId) {
   let canSave = false
+  const tab = await browser.tabs.get(tabId)
   try {
+    if (tab.status != "complete") {
+      return
+    }
+
+    await loadSettings()
+    const origin = new URL(get(serverURL)).origin
+    const t = !!get(token)
     const res = await browser.scripting.executeScript({
       target: {tabId: tabId, allFrames: false},
-      args: [allowedSchemes],
-      func: (s) => {
-        return s.includes(document.location.protocol)
+      args: [allowedSchemes, origin, t],
+      func: (s, o, t) => {
+        if (t && o == window.location.origin) {
+          window.postMessage("readeck-ready", window.location.origin)
+        }
+        return s.includes(window.location.protocol)
       },
     })
     canSave = res[0].result
-  } catch (e) {}
-
-  if (browser.contextMenus !== undefined) {
-    browser.contextMenus.update("readeck", {visible: canSave})
-  }
-  if (!canSave) {
-    browser.action.disable(tabId)
-  } else {
-    browser.action.enable(tabId)
+  } catch (e) {
+    //
+  } finally {
+    if (!canSave) {
+      browser.action.disable(tabId)
+    } else {
+      browser.action.enable(tabId)
+    }
   }
 }
 
 browser.runtime.onMessage.addListener((message) => {
   switch (message.type) {
-    case "ping":
-      return new Promise((resolve, reject) => {
-        let from
-        try {
-          from = new URL(message.from)
-        } catch (e) {
-          reject("invalid from URL")
-        }
-
-        loadSettings()
-          .catch(() => reject)
-          .then(() => {
-            const url = new URL(get(serverURL))
-            if (url.host == from.host) {
-              resolve(true)
-              return
-            }
-            reject("not on readeck instance")
-          })
-      })
     case "readeck-api":
       return readeckApiCall(
         new URL(message.path, message.serverURL).toString(),

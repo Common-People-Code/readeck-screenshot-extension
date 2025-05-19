@@ -30,7 +30,6 @@ function js_bundle(done) {
     "src/settings.js",
     "src/background.js",
     "src/content-script/content-script.js",
-    "src/content-script/ping.js",
   ]
 
   files.map((x) => {
