@@ -35,3 +35,21 @@ You can install the Readeck Extension from the [Mozilla Addon Repository](https:
 ### Chrome, Chromium
 
 You can install the Readeck Extention from the [Chrome Web Store](https://chromewebstore.google.com/detail/readeck/jnmcpmfimecibicbojhopfkcbmkafhee).
+
+## Development
+
+After checking out the repository, you need to download all dependencies:
+
+```
+npm ci
+```
+
+Then you can run the extension in either Firefox or Chrome depending on your preference:
+
+```
+make moz-run
+```
+
+```
+make chrome-run
+```
