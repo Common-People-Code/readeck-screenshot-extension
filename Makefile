@@ -12,7 +12,7 @@ FIREFOX_PROFILE := ./profile.firefox
 CHROME_PROFILE := ./profile.chrome
 START_URL := https://longreads.com/
 
-CHROME_CMD := $(shell command -v chrome || command -v chromium)
+CHROME_CMD := $(shell command -v chrome || command -v chromium || command -v chromium-browser)
 
 ESLINT  := npx eslint
 GULP := npx gulp
