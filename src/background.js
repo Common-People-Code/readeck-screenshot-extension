@@ -46,6 +46,13 @@ async function readeckApiCall(url, params) {
       error = "Unauthorized access to Readeck"
     } else if (response.status == 422) {
       error = "Transfered data is not valid"
+    } else if (response.status == 413) {
+      // Sum the values. That's not the full size, but it's going to be close.
+      let sum = 0;
+      for (let value of args.body.values()) {
+        sum += value instanceof File ? value.size : value.length;
+      }
+      error = `Page is too large to upload (~${(sum/1024/1024).toFixed(1)}MB)`;
     } else if (!response.ok) {
       error = `Invalid status code ${response.status}`
     }
