@@ -56,7 +56,7 @@ async function readeckApiCall(url, params) {
       status: response.status,
       url: response.url,
       headers: Object.fromEntries(response.headers.entries()),
-      json: await response.json(),
+      json: response.ok ? await response.json() : null,
     }
   } catch (e) {
     return {
