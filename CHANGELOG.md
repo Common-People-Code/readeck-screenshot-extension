@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.4.6] - 2025-07-23
+### Fixed
+- Always send UTF-8 encoding information for HTML pages
+
+### Improved
+- Better HTTP (API) error messages
+
+## [2.4.5] - 2025-05-19
+### Improved
+- Better self announcement to Readeck
+
+## [2.4.4] - 2025-05-17
+### Added
+- System to inform a Readeck instance that the extension is installed
+
+## [2.4.3] - 2025-05-02
+### Fixed
+- Hide "not an article" when saving an image
+
 ## [2.4.2] - 2025-05-02
 ### Added
 - Context menu to save an image
