@@ -184,6 +184,9 @@ SPDX-License-Identifier: GPL-3.0-only
       // Retrieve page's headers
       const pageRsp = await fetch(payload.url)
       for (let [k, v] of pageRsp.headers) {
+        if (k.toLowerCase() in payload.headers) {
+          continue
+        }
         payload.headers[k.toLowerCase()] = v
       }
       progress = 75

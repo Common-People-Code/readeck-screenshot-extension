@@ -148,6 +148,7 @@ async function getPage() {
   )
 
   // Retrieve a copy of the document
+  /** @type {Document} */
   let doc
   if (isSelection()) {
     doc = getSelection()
