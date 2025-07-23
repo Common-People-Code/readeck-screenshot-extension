@@ -48,11 +48,10 @@ async function readeckApiCall(url, params) {
       error = "Transfered data is not valid"
     } else if (response.status == 413) {
       // Sum the values. That's not the full size, but it's going to be close.
-      let sum = 0;
-      for (let value of args.body.values()) {
-        sum += value instanceof File ? value.size : value.length;
-      }
-      error = `Page is too large to upload (~${(sum/1024/1024).toFixed(1)}MB)`;
+      const total = args.body.values().reduce((acc, cur) => {
+        return acc + (cur instanceof File ? cur.size : cur.length)
+      }, 0)
+      error = `Page is too large to upload (about ${(total / 1024 / 1024).toFixed(2)}MB)`
     } else if (!response.ok) {
       error = `Invalid status code ${response.status}`
     }
@@ -66,6 +65,7 @@ async function readeckApiCall(url, params) {
       json: response.ok ? await response.json() : null,
     }
   } catch (e) {
+    console.error(e)
     return {
       ok: false,
       error: "Network error",
