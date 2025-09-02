@@ -33,7 +33,7 @@ async function readeckApiCall(url, params) {
   let args = {
     redirect: "follow",
     ...params,
-    mode: "cors",
+    mode: "same-origin",
     cache: "no-cache",
     credentials: "omit",
   }
