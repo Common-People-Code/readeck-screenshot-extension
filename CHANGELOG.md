@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.7] - 2025-09-02
+### Fixed
+- Send API requests in same-origin mode for better compatibility with Readeck 0.20
+
 ## [2.4.6] - 2025-07-23
 ### Fixed
 - Always send UTF-8 encoding information for HTML pages
