@@ -11,7 +11,7 @@ import {serverURL, token, tokenID} from "./store"
  * logIn attempts to log-in with the provided credentials.
  * It returns a simplified response.
  *.
- @ @async
+ * @async
  * @param {string} url      Readeck server URL
  * @param {string} username Username
  * @param {string} password Password

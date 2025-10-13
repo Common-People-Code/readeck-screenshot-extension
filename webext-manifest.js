@@ -60,6 +60,10 @@ function manifest(browser) {
         gecko: {
           id: "readeck@readeck.com",
           strict_min_version: "115.0",
+          data_collection_permissions: {
+            required: ["none"],
+            optional: [],
+          },
         },
         gecko_android: {
           strict_min_version: "115.0",

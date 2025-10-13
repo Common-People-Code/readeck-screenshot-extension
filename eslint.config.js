@@ -36,6 +36,8 @@ module.exports = [
 
       "jsdoc/tag-lines": 0,
       "jsdoc/require-description": 1,
+      "jsdoc/reject-any-type": "off",
+      "jsdoc/reject-function-type": "off",
       "jsdoc/no-undefined-types": [
         "error",
         {
