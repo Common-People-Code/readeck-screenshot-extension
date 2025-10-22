@@ -9,6 +9,7 @@
   },
   "license": "GPL-3.0-only",
   "devDependencies": {
+    "@types/webextension-polyfill": "^0.12.4",
     "boxicons": "^2.1.4",
     "cssnano": "^7.1.1",
     "culori": "^4.0.2",

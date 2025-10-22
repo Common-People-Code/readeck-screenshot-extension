@@ -14,7 +14,13 @@ function manifest(browser) {
     version: pkg.version,
     description: pkg.description,
     author: `${pkg.author.name} <${pkg.author.email}>`,
-    permissions: ["activeTab", "contextMenus", "scripting", "storage"],
+    permissions: [
+      "activeTab",
+      "contextMenus",
+      "scripting",
+      "storage",
+      "webRequest",
+    ],
     host_permissions: ["http://*/*", "https://*/*"],
     background: {},
     content_scripts: [],
@@ -49,7 +55,7 @@ function manifest(browser) {
     },
     options_ui: {
       page: "settings.html",
-      open_in_tab: false,
+      open_in_tab: true,
     },
   }
 

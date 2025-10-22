@@ -41,14 +41,25 @@ SPDX-License-Identifier: GPL-3.0-only
       }),
     )
   }
+
+  /**
+   * close closes the current tab (the preferences page)
+   */
+  async function close() {
+    const tab = await browser.tabs.query({currentWindow: true, active: true})
+    await browser.tabs.remove(tab[0].id)
+  }
 </script>
 
-<div class="max-w-screen-sm min-h-screen mx-auto py-4 text-app-fg text-sm">
-  <div class="p-3 bg-gray-100 border-b flex gap-2 items-center text-2xl">
+<div class="max-w-md min-h-screen mx-auto py-4 text-app-fg text-sm">
+  <div class="p-3 bg-gray-100 border-b flex gap-2 items-center rounded-t-lg">
     <img alt="Readeck" src="logo.svg" class="h-7 w-7" />
-    Readeck Settings
+    <span class="text-2xl">Readeck</span>
+    <button
+      class="ml-auto font-semibold bg-gray-200 hf:bg-gray-300 px-2 py-1 rounded"
+      on:click={close}>close</button>
   </div>
-  <div class="bg-app-bg px-3">
+  <div class="bg-app-bg px-3 rounded-b-lg">
     <div class="grow overflow-y-auto pt-4 flex flex-col place-content-start">
       {#if !$hasPermissions}
         <div class="px-3">
