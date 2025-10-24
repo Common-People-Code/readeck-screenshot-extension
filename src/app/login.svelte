@@ -209,7 +209,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <input
             type="text"
             id="server"
-            class="grow -mx-2 pl-2 disabled:bg-transparent disabled:text-gray-700"
+            class="grow -mx-2 pl-2 bg-gray-light text-gray-dark disabled:bg-transparent disabled:text-gray-700"
             disabled={serverInfo !== null}
             bind:value={server} />
           <button
