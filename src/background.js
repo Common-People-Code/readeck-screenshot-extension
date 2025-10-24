@@ -62,7 +62,8 @@ async function readeckApiCall(url, params) {
       status: response.status,
       url: response.url,
       headers: Object.fromEntries(response.headers.entries()),
-      json: response.ok ? await response.json() : null,
+      json:
+        response.ok && response.status != 204 ? await response.json() : null,
     }
   } catch (e) {
     console.error(e)
@@ -347,3 +348,9 @@ browser.tabs.onUpdated.addListener((tabId) => {
     toggleAddon(tabs[0].id)
   }
 })()
+
+browser.runtime.onInstalled.addListener((details) => {
+  if (details.reason == "install") {
+    browser.runtime.openOptionsPage()
+  }
+})

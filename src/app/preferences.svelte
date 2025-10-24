@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
     serverURL,
     saveSettings,
     loadProfile,
+    clientInfo,
   } from "../lib/store"
 
   let _token = ""
@@ -48,7 +49,9 @@ SPDX-License-Identifier: GPL-3.0-only
     <p class="mb-2">Your are connected to Readeck.</p>
     <table>
       <tr><td class="font-semibold">Username:</td> <td>{$username}</td></tr>
-      <tr><td class="font-semibold">Token ID:</td> <td>{$tokenID}</td></tr>
+      {#if !$clientInfo}
+        <tr><td class="font-semibold">Token ID:</td> <td>{$tokenID}</td></tr>
+      {/if}
     </table>
   {:else}
     <p class="mb-2">
@@ -75,28 +78,30 @@ SPDX-License-Identifier: GPL-3.0-only
         bind:value={$serverURL} />
     </div>
 
-    <div class="mb-6">
-      <label for="token" class="font-semibold">API Token</label>
-      <input
-        type="text"
-        id="token"
-        class="w-full form-input"
-        bind:value={_token} />
-      <p class="text-green-700">
-        Leave this field empty to keep the current API token.
-      </p>
-    </div>
+    {#if !$clientInfo}
+      <div class="mb-6">
+        <label for="token" class="font-semibold">API Token</label>
+        <input
+          type="text"
+          id="token"
+          class="w-full form-input"
+          bind:value={_token} />
+        <p class="text-green-700">
+          Leave this field empty to keep the current API token.
+        </p>
+      </div>
+    {/if}
 
     <div>
       <button type="submit" class="w-full btn">Update</button>
     </div>
   </form>
-  {#if $connected}
+  {#if $token}
     <h2 class="text-base mt-6 mb-2 font-semibold">Logout</h2>
     <div class="my-4">
       <p class="mb-2">
-        If you'd wish to disconnect and remove this token from Readeck, you can
-        logout.
+        This will disconnect the extension and revoke its current permission to
+        access Readeck.
       </p>
       <button
         class="w-full p-2 rounded border border-red-700 bg-red-100 text-red-700 font-semibold

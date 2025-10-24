@@ -6,10 +6,23 @@
 import browser from "webextension-polyfill"
 import {writable, get, derived} from "svelte/store"
 
-import {checkUser, deleteToken, getLabels} from "./readeck-api"
+import {
+  checkUser,
+  createClient,
+  deleteClient,
+  deleteToken,
+  revokeToken,
+  getClient,
+  getLabels,
+  updateClient,
+} from "./readeck-api"
+import {getClientInfo} from "./oauth"
 
 /** @type {import("svelte/store").Writable<string>} */
 export const serverURL = writable("https://readeck.com/")
+
+/** @type {import("svelte/store").Writable<string>} */
+export const clientInfo = writable(null)
 
 /** @type {import("svelte/store").Writable<string>} */
 export const token = writable(null)
@@ -66,6 +79,8 @@ export async function loadSettings() {
   }
 
   token.set(r.settings.token)
+  clientInfo.set(r.settings.clientInfo || null)
+
   if (r.settings.serverURL) {
     serverURL.set(r.settings.serverURL)
   }
@@ -79,6 +94,7 @@ export async function loadSettings() {
 export async function saveSettings() {
   return await browser.storage.local.set({
     settings: {
+      clientInfo: get(clientInfo),
       serverURL: get(serverURL),
       token: get(token),
     },
@@ -111,14 +127,63 @@ export async function loadProfile() {
 }
 
 /**
+ * registerClient registers an OAuth client when
+ * it doesn't exist or check if it needs an update
+ *
+ * @async
+ */
+export async function registerClient() {
+  if (!get(serverURL)) {
+    return
+  }
+
+  let stored = get(clientInfo)
+  const info = await getClientInfo()
+  let rsp
+
+  if (stored !== null) {
+    rsp = await getClient()
+    if (!rsp.ok) {
+      stored = null
+      if (rsp.status != 403) {
+        throw new Error(rsp.error)
+      }
+    } else {
+      stored = rsp.json
+    }
+  }
+
+  if (stored === null) {
+    rsp = await createClient()
+  } else if (info.software_version != stored.software_version) {
+    rsp = await updateClient()
+  }
+
+  if (!rsp.ok) {
+    throw new Error(rsp.error)
+  }
+  stored = rsp.json
+
+  clientInfo.set(stored)
+  await saveSettings()
+}
+
+/**
  * logout removes the user information from the extension storage.
  */
 export async function logout() {
   await loadProfile()
-  if (get(tokenID)) {
+
+  if (get(clientInfo)) {
+    await revokeToken()
+    await deleteClient()
+    clientInfo.set(null)
+  } else if (get(tokenID)) {
+    // Legacy logout
     await deleteToken()
     tokenID.set(null)
   }
+
   token.set(null)
   await saveSettings()
   username.set(null)

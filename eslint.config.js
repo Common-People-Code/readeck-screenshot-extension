@@ -12,7 +12,7 @@ module.exports = [
   jsdoc.configs["flat/recommended"],
   {
     languageOptions: {
-      ecmaVersion: 2019,
+      ecmaVersion: "latest",
       sourceType: "module",
     },
     rules: {

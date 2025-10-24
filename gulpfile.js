@@ -23,6 +23,28 @@ const LICENSE_HEADER = [
 ]
 // REUSE-IgnoreEnd
 
+const distInfoPlugin = {
+  name: "dist-info",
+  setup(build) {
+    build.onResolve({filter: /^dist-info$/}, (args) => {
+      let filename
+      switch (process.env.TARGET_BROWSER) {
+        case "chrome":
+          filename = "chrome.json"
+          break
+        case "safari":
+          filename = "safari.json"
+          break
+        default:
+          filename = "firefox.json"
+          break
+      }
+
+      return {path: path.resolve(`src/resources/${filename}`)}
+    })
+  },
+}
+
 function js_bundle(done) {
   const files = [
     //
@@ -49,7 +71,7 @@ function js_bundle(done) {
           loader: {
             ".svg": "text",
           },
-          plugins: [sveltePlugin()],
+          plugins: [sveltePlugin(), distInfoPlugin],
         }),
       )
       .pipe(gulpHeader("//" + LICENSE_HEADER.join("\n//") + "\n"))

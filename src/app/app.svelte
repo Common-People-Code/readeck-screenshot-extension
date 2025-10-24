@@ -13,14 +13,12 @@ SPDX-License-Identifier: GPL-3.0-only
   import {
     loadSettings,
     loadProfile,
-    logout,
     serverURL,
     token,
     username,
     connected,
   } from "../lib/store"
   import {navigateTo} from "../lib/tab"
-  import Login from "./login.svelte"
   import Save from "./save.svelte"
 
   /** @type {import("svelte/store").Writable<boolean>} True is extension has required permissions */
@@ -54,7 +52,7 @@ SPDX-License-Identifier: GPL-3.0-only
   })
 
   /**
-   * grantPermissions grants the host permissions to the extension
+   * grantPermissions grants the host permissions to the extension.
    */
   async function grantPermissions() {
     hasPermissions.set(
@@ -62,6 +60,14 @@ SPDX-License-Identifier: GPL-3.0-only
         origins: ["http://*/*", "https://*/*"],
       }),
     )
+  }
+
+  /**
+   * openPreferences opens the options page.
+   */
+  function openSettings() {
+    browser.runtime.openOptionsPage()
+    window.close()
   }
 </script>
 
@@ -94,7 +100,18 @@ SPDX-License-Identifier: GPL-3.0-only
       </div>
     {:else if !$token}
       <!-- If there's no configured token, the user must log-in -->
-      <Login />
+      <div class="px-3 pt-16 pb-8">
+        <h2 class="mb-4 text-center text-lg font-semibold">
+          Welcome to Readeck!
+        </h2>
+        <p class="mb-12 text-center">
+          To get started, please connect to Readeck.
+        </p>
+        <div>
+          <button type="button" class="w-full btn" on:click={openSettings}
+            >Connect to Readeck</button>
+        </div>
+      </div>
     {:else}
       <Save />
     {/if}
@@ -122,8 +139,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <span>
         <button
           class="font-semibold bg-gray-200 hf:bg-gray-300 px-2 py-1 rounded"
-          on:click={logout}>
-          Logout
+          on:click={openSettings}>
+          Settings
         </button>
       </span>
     </div>
