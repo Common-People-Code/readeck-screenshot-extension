@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.5.0] - 2025-10-24
+### Added
+- Support for the upcoming OAuth flow in Readeck 0.21
+
 ## [2.4.7] - 2025-09-02
 ### Fixed
 - Send API requests in same-origin mode for better compatibility with Readeck 0.20
