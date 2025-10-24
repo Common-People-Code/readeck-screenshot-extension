@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.5.1] - 2025-10-24
+### Fixed
+- Dark mode colors with 2.5.0
+
 ## [2.5.0] - 2025-10-24
 ### Added
 - Support for the upcoming OAuth flow in Readeck 0.21
