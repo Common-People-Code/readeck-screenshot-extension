@@ -123,25 +123,10 @@ export function oauthPrompt(url) {
   return new Promise(async (resolve, reject) => {
     const {protocol, hostname, pathname} = new URL(url)
 
-    // First, open the authorization URL in a new tab.
+    // Where we start
     const currentTab = (
       await browser.tabs.query({currentWindow: true, active: true})
     )[0]
-    const tab = await browser.tabs.create({
-      active: true,
-      url: url,
-    })
-
-    /**
-     * This resolves to null if the user closes the tab without
-     * accepting or denying.
-     *
-     * @param {number} tabId Tab ID
-     */
-    const onTabClose = function (tabId) {
-      browser.tabs.onRemoved.removeListener(onTabClose)
-      resolve(null)
-    }
 
     /**
      * Request listener.
@@ -155,33 +140,58 @@ export function oauthPrompt(url) {
         return
       }
 
-      browser.webRequest.onHeadersReceived.removeListener(onRequest)
-
       // Fetch the redirection
       const redir = details.responseHeaders.find(
         (x) => x.name.toLowerCase() == "location",
       )
+
+      // We can now close the tab and go back to the addon
+      browser.tabs.remove(details.tabId)
+      browser.tabs.update(currentTab.id, {active: true})
+
       if (!redir) {
         console.error("no redirection", details)
         resolve(null)
       }
 
-      browser.tabs.onRemoved.removeListener(onTabClose)
-      browser.tabs.remove(tab.id)
-      browser.tabs.update(currentTab.id, {active: true})
-
       resolve(Object.fromEntries(new URL(redir.value).searchParams))
     }
 
-    // Our main listeners
-    browser.tabs.onRemoved.addListener(onTabClose)
-    browser.webRequest.onHeadersReceived.addListener(
-      onRequest,
-      {
-        urls: [`${protocol}//${hostname}${pathname}*`],
-        tabId: tab.id,
-      },
-      ["responseHeaders"],
-    )
+    /**
+     * Tab Listener
+     *
+     * @param {number} tabId Tab ID
+     * @param {browser.Tabs.OnUpdatedChangeInfoType} info Change information
+     * @param {browser.Tabs.Tab} tab Tab
+     */
+    const onTabLoaded = function (tabId, info, tab) {
+      if (info.status == "complete" && tab.url == url) {
+        // That's the tab we want, we can remove the listener
+        browser.tabs.onUpdated.removeListener(onTabLoaded)
+
+        // Listen to requests in this tab
+        browser.webRequest.onHeadersReceived.addListener(
+          onRequest,
+          {
+            urls: [`${protocol}//${hostname}${pathname}?*`],
+            tabId: tabId,
+          },
+          ["responseHeaders"],
+        )
+
+        // If the user closes the tab, resolve to access denied
+        browser.tabs.onRemoved.addListener(() => {
+          browser.webRequest.onHeadersReceived.removeListener(onRequest)
+          resolve({error: "access_denied"})
+        })
+      }
+    }
+
+    // Start the listener and open the authorization page.
+    browser.tabs.onUpdated.addListener(onTabLoaded)
+    await browser.tabs.create({
+      active: true,
+      url: url,
+    })
   })
 }

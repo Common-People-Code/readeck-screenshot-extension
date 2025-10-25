@@ -97,7 +97,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </div>
   </form>
   {#if $token}
-    <h2 class="text-base mt-6 mb-2 font-semibold">Logout</h2>
+    <h2 class="text-base mt-6 mb-2 font-semibold">Sign out</h2>
     <div class="my-4">
       <p class="mb-2">
         This will disconnect the extension and revoke its current permission to
@@ -106,7 +106,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <button
         class="w-full p-2 rounded border border-red-700 bg-red-100 text-red-700 font-semibold
         hf:bg-red-700 hf:text-white"
-        on:click={logout}>Logout</button>
+        on:click={logout}>Sign out</button>
     </div>
   {/if}
 </div>
