@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.5.4] - 2025-10-25
+### Fixed
+- OAuth authorization page when using Temporary Container extension
+
 ## [2.5.1] - 2025-10-24
 ### Fixed
 - Dark mode colors with 2.5.0
