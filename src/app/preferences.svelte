@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
     serverURL,
     saveSettings,
     loadProfile,
-    clientInfo,
+    oauthToken,
   } from "../lib/store"
 
   let _token = ""
@@ -49,7 +49,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <p class="mb-2">Your are connected to Readeck.</p>
     <table>
       <tr><td class="font-semibold">Username:</td> <td>{$username}</td></tr>
-      {#if !$clientInfo}
+      {#if !$oauthToken}
         <tr><td class="font-semibold">Token ID:</td> <td>{$tokenID}</td></tr>
       {/if}
     </table>
@@ -78,7 +78,7 @@ SPDX-License-Identifier: GPL-3.0-only
         bind:value={$serverURL} />
     </div>
 
-    {#if !$clientInfo}
+    {#if !$oauthToken}
       <div class="mb-6">
         <label for="token" class="font-semibold">API Token</label>
         <input

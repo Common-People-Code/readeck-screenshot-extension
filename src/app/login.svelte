@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
   "use strict"
 
   import {tick} from "svelte"
-  import {logIn, getInfo, getToken} from "../lib/readeck-api"
+  import {logIn, createClient, getInfo, getToken} from "../lib/readeck-api"
   import {
     getRedirectURL,
     newState,
@@ -15,14 +15,12 @@ SPDX-License-Identifier: GPL-3.0-only
     oauthPrompt,
   } from "../lib/oauth"
   import {
-    clientInfo,
     grantApiPermission,
     saveSettings,
     token,
     serverURL,
     loadProfile,
-    registerClient,
-    logout,
+    oauthToken,
   } from "../lib/store"
 
   let username = ""
@@ -94,8 +92,13 @@ SPDX-License-Identifier: GPL-3.0-only
     error = ""
 
     // prepare client (create, fetch and/or update)
+    let client
     try {
-      await registerClient()
+      let rsp = await createClient()
+      if (!rsp.ok) {
+        throw new Error(rsp.error)
+      }
+      client = rsp.json
     } catch (e) {
       error = e.message
       return
@@ -107,7 +110,7 @@ SPDX-License-Identifier: GPL-3.0-only
     const redirectURI = getRedirectURL()
 
     const authURL = new URL("authorize", server)
-    authURL.searchParams.set("client_id", $clientInfo.client_id)
+    authURL.searchParams.set("client_id", client.client_id)
     authURL.searchParams.set("code_challenge_method", "S256")
     authURL.searchParams.set("code_challenge", challenge)
     authURL.searchParams.set("redirect_uri", redirectURI)
@@ -122,9 +125,7 @@ SPDX-License-Identifier: GPL-3.0-only
     }
 
     if (!!oauthResponse.error) {
-      if (oauthResponse.error == "access_denied") {
-        await logout() // it deletes the client when denied
-      } else {
+      if (oauthResponse.error != "access_denied") {
         error = oauthResponse.error_description
       }
       return
@@ -139,6 +140,7 @@ SPDX-License-Identifier: GPL-3.0-only
     if (rsp.ok) {
       token.set(rsp.json.access_token)
       serverURL.set(server)
+      oauthToken.set(true)
       await saveSettings()
       await loadProfile()
     } else {
@@ -165,6 +167,7 @@ SPDX-License-Identifier: GPL-3.0-only
       if (r.ok) {
         token.set(r.json.token)
         serverURL.set(server)
+        oauthToken.set(false)
         await saveSettings()
         await loadProfile()
       } else if (r.status == 403) {

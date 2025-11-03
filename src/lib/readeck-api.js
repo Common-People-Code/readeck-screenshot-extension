@@ -6,7 +6,7 @@
 import browser from "webextension-polyfill"
 import {get} from "svelte/store"
 import {getClientInfo} from "./oauth"
-import {clientInfo, serverURL, token, tokenID} from "./store"
+import {serverURL, token, tokenID} from "./store"
 
 /**
  * getInfo returns the Readeck server information.
@@ -143,88 +143,6 @@ export async function createClient() {
 }
 
 /**
- * getClient retrieves the registered OAuth client information.
- *
- * @async
- * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
- */
-export async function getClient() {
-  const info = get(clientInfo)
-  if (!info || !info.client_id) {
-    return
-  }
-
-  return await browser.runtime.sendMessage({
-    type: "readeck-api",
-    serverURL: get(serverURL),
-    path: `api/oauth/client/${info.client_id}`,
-    params: {
-      method: "get",
-      headers: {
-        Authorization: `Bearer ${info.registration_access_token}`,
-      },
-    },
-  })
-}
-
-/**
- * updateClient updates a registered OAuth client.
- *
- * @async
- * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
- */
-export async function updateClient() {
-  const info = get(clientInfo)
-  if (!info || !info.client_id) {
-    return
-  }
-  const newInfo = await getClientInfo()
-
-  return await browser.runtime.sendMessage({
-    type: "readeck-api",
-    serverURL: get(serverURL),
-    path: `api/oauth/client/${info.client_id}`,
-    params: {
-      method: "put",
-      headers: {
-        Authorization: `Bearer ${info.registration_access_token}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        ...info,
-        ...newInfo,
-      }),
-    },
-  })
-}
-
-/**
- * deleteClient removes a registered OAuth client.
- *
- * @async
- * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
- */
-export async function deleteClient() {
-  const info = get(clientInfo)
-  if (!info || !info.client_id) {
-    return
-  }
-
-  return await browser.runtime.sendMessage({
-    type: "readeck-api",
-    serverURL: get(serverURL),
-    path: `api/oauth/client/${info.client_id}`,
-    params: {
-      method: "delete",
-      headers: {
-        Authorization: `Bearer ${info.registration_access_token}`,
-      },
-    },
-  })
-}
-
-/**
  * deleteToken removes the current user token from Readeck.
  *
  * @async
@@ -255,10 +173,9 @@ export async function deleteToken() {
  * @returns {Promise<import("../background").ApiResult>} A promise of the API call result
  */
 export async function revokeToken() {
-  if (!get(token) || !get(clientInfo)) {
+  if (!get(token)) {
     return
   }
-  const info = get(clientInfo)
 
   return await browser.runtime.sendMessage({
     type: "readeck-api",
@@ -267,7 +184,7 @@ export async function revokeToken() {
     params: {
       method: "post",
       headers: {
-        Authorization: `Bearer ${info.registration_access_token}`,
+        Authorization: `Bearer ${get(token)}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
