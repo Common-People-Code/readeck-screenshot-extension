@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.5.5] - 2025-11-03
+### Changed
+- New OAuth DCR for latest Readeck
+
 ## [2.5.4] - 2025-10-25
 ### Fixed
 - OAuth authorization page when using Temporary Container extension
