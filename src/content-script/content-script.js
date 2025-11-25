@@ -83,25 +83,7 @@ function getSelection() {
     section.appendChild(container)
   }
 
-  cleanupDocument(doc)
   return doc
-}
-
-/**
- * cleanupDocument cleans the document of some attributes.
- *
- * @param {Document} doc HTML Document
- */
-function cleanupDocument(doc) {
-  doc.querySelectorAll("[class]").forEach((e) => {
-    // Remove some classes so they won't be identified by Readeck later as
-    // elements to remove
-    for (let x of e.classList) {
-      if (x.match(/footnote/)) {
-        e.classList.remove(x)
-      }
-    }
-  })
 }
 
 /**
