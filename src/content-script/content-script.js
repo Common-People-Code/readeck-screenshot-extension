@@ -286,7 +286,7 @@ function fixImage(img) {
   }
 
   final = final.sort((a, b) => {
-    return a.z < b.z
+    return b.z - a.z
   })
   img.removeAttribute("srcset")
   if (final.length == 0) {
