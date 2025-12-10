@@ -52,11 +52,18 @@ async function loadImage(img) {
 }
 
 /**
+ * @typedef selectionResult
+ * @type {object}
+ * @property {Document} document A new Document containing the selection's cloned content
+ * @property {Array<HTMLImageElement|SVGSVGElement>} images Images from the selection in original document
+ */
+
+/**
  * getSelection copies all the selected contents into a new HTML document.
  * The content is copied into a section with an ID "article" so it will be seen
  * as the article content by Readeck content extractor.
  *
- * @returns {Document} A Document instance containing the selection's content
+ * @returns {selectionResult} Document and images for the selection
  */
 function getSelection() {
   // Prepare a document to copy the selection into
@@ -70,21 +77,34 @@ function getSelection() {
   html.appendChild(body)
   doc.appendChild(html)
 
+  const images = []
+
   const selection = window.getSelection()
   for (let i = 0; i < selection.rangeCount; i++) {
     const range = selection.getRangeAt(i)
     if (range.collapsed) continue
+    let originalContainer = range.commonAncestorContainer
+    if (originalContainer.nodeType == Node.TEXT_NODE) {
+      originalContainer = originalContainer.parentNode
+    }
     // For each range, we create a shallow clone of the parent container, so we keep
     // its attributes, then we fill it with the selection content.
-    const container = range.commonAncestorContainer.parentNode.cloneNode(false)
+    const container = originalContainer.cloneNode(false)
     container.appendChild(range.cloneContents())
     if (section.firstChild != null) {
       section.appendChild(document.createElement("hr"))
     }
     section.appendChild(container)
+
+    findImages(originalContainer).forEach((el) => {
+      if (range.intersectsNode(el)) images.push(el)
+    })
   }
 
-  return doc
+  return {
+    document: doc,
+    images,
+  }
 }
 
 /**
@@ -161,11 +181,16 @@ async function getPage() {
   // Retrieve a copy of the document
   /** @type {Document} */
   let doc
+  /** @type {Array<HTMLImageElement | SVGSVGElement>} */
+  let images
   if (isSelection()) {
-    doc = getSelection()
+    const result = getSelection()
+    doc = result.document
+    images = result.images
     page.fromSelection = true
   } else {
     doc = document.cloneNode(true)
+    images = Array.from(findImages(document))
   }
 
   if (!doc) {
@@ -204,10 +229,23 @@ async function getPage() {
     }
   })
 
-  // Fix all images and collect their URL list
+  // Fix all img elements' attributes and collect their URL list
   Array.from(doc.images).forEach((x) => {
     fixImage(x)
     if (x.src) addPrefetch(x.src)
+  })
+
+  // Save the true display dimensions of all images to
+  // "data-readeck-width" and "data-readeck-height" attributes
+  findImages(doc).forEach((el, i) => {
+    // Read rendered dimensions of the source image from the original document
+    const {clientWidth, clientHeight} = images[i]
+    if (clientWidth > 0) {
+      el.setAttribute("data-readeck-width", clientWidth)
+    }
+    if (clientHeight > 0) {
+      el.setAttribute("data-readeck-height", clientHeight)
+    }
   })
 
   // Set the finall document
@@ -217,6 +255,16 @@ async function getPage() {
   page.headers["content-type"] = "text/html; charset=utf-8"
 
   return page
+}
+
+/**
+ * findImages finds all img and svg elements contained in node.
+ *
+ * @param {Document | Element} node The DOM node to search within
+ * @returns {NodeListOf<HTMLImageElement | SVGSVGElement>} Resulting node list
+ */
+function findImages(node) {
+  return node.querySelectorAll("img, svg")
 }
 
 /**
