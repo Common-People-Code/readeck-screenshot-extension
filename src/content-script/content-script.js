@@ -118,6 +118,27 @@ async function getPage() {
     prefetch: [],
   }
 
+  /**
+   * Add page resource to prefetch list
+   *
+   * @param {string} href The href string to expand to a URL
+   */
+  function addPrefetch(href) {
+    if (href.startsWith("data:")) return
+    /** @type {URL} */
+    let u
+    try {
+      u = new URL(href, document.baseURI)
+    } catch {
+      return
+    }
+    if (u.protocol != "http:" && u.protocol != "https:") return
+    u.hash = ""
+    const prefetchUrl = u.toString()
+    if (prefetchUrl == page.url || page.prefetch.includes(prefetchUrl)) return
+    page.prefetch.push(prefetchUrl)
+  }
+
   // Load all lazy images
   let count = 0
   const allImages = Array.from(document.images)
@@ -157,58 +178,28 @@ async function getPage() {
 
   // Collect some links from document head
   doc.querySelectorAll("link").forEach((x) => {
-    if (!x.href) {
-      return
-    }
-    if (/icon/i.exec(x.rel)) {
-      page.prefetch.push(x.href)
-      return
-    }
-
-    if (x.type == "application/json+oembed") {
-      page.prefetch.push(x.href)
+    if (
+      x.href &&
+      (/icon/i.exec(x.rel) || x.type == "application/json+oembed")
+    ) {
+      addPrefetch(x.href)
     }
   })
 
   // Oh, we've got links in some meta tags as well...
   doc.querySelectorAll("meta").forEach((x) => {
-    if (!x.content) {
-      return
-    }
-
-    if (x.getAttribute("property") == "og:image") {
-      try {
-        page.prefetch.push(new URL(x.content, document.baseURI).toString())
-      } catch (e) {
-        //
-      }
-      return
-    }
-
-    if (x.name == "twitter:image") {
-      try {
-        page.prefetch.push(new URL(x.content, document.baseURI).toString())
-      } catch (e) {
-        //
-      }
-      return
+    if (
+      x.content &&
+      (x.getAttribute("property") == "og:image" || x.name == "twitter:image")
+    ) {
+      addPrefetch(x.content)
     }
   })
 
   // Fix all images and collect their URL list
   Array.from(doc.images).forEach((x) => {
     fixImage(x)
-    try {
-      if (
-        !x.src ||
-        !["http:", "https:"].includes(new URL(x.src, document.baseURI).protocol)
-      ) {
-        return
-      }
-      page.prefetch.push(x.src)
-    } catch (e) {
-      //
-    }
+    if (x.src) addPrefetch(x.src)
   })
 
   // Set the finall document
