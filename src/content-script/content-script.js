@@ -73,11 +73,12 @@ function getSelection() {
   const selection = window.getSelection()
   for (let i = 0; i < selection.rangeCount; i++) {
     const range = selection.getRangeAt(i)
+    if (range.collapsed) continue
     // For each range, we create a shallow clone of the parent container, so we keep
     // its attributes, then we fill it with the selection content.
     const container = range.commonAncestorContainer.parentNode.cloneNode(false)
     container.appendChild(range.cloneContents())
-    if (i > 0) {
+    if (section.firstChild != null) {
       section.appendChild(document.createElement("hr"))
     }
     section.appendChild(container)
@@ -94,7 +95,14 @@ function getSelection() {
  */
 function isSelection() {
   const selection = window.getSelection()
-  return selection.type.toLowerCase() == "range" && selection.rangeCount > 0
+  if (selection.type.toLowerCase() != "range" || selection.isCollapsed) {
+    return false
+  }
+  for (let i = 0; i < selection.rangeCount; i++) {
+    const range = selection.getRangeAt(i)
+    if (!range.collapsed) return true
+  }
+  return false
 }
 
 /**
