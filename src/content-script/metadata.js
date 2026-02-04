@@ -113,6 +113,18 @@ function _unescapeHtmlEntities(str) {
 }
 
 /**
+ * Unescape HTML entities from any string values in a object.
+ * We use it for badly formatted JSON-LD values.
+ *
+ * @param {string} str Source object
+ * @return {any} Result object with escaped strings
+ */
+function _unescapeJSONldValue(str) {
+  return new DOMParser().parseFromString(str, "text/html").documentElement
+    .textContent
+}
+
+/**
  * Get the inner text of a node - cross browser compatibly.
  * This also strips out any excess whitespace to be found.
  *
@@ -386,6 +398,13 @@ function getArticleMetadata(doc) {
   })
 
   const jsonld = getJSONLD(doc)
+
+  // Escape JSON-LD values
+  for (let k of ["title", "byline", "excerpt", "siteName"]) {
+    if (!!jsonld[k]) {
+      jsonld[k] = _unescapeJSONldValue(jsonld[k])
+    }
+  }
 
   // get title
   metadata.title =
