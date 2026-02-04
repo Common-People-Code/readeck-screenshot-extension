@@ -101,10 +101,8 @@ async function savePage(url, params, page) {
     }
   }
 
-  // Add main resource (the page)
-  // only if the resource is not to be prefetched later,
-  // as in a direct image save.
-  if (!page.prefetch.includes(page.url)) {
+  if (page.content) {
+    // Add main resource (the page)
     form.append(
       "resource",
       new Blob([
@@ -113,6 +111,10 @@ async function savePage(url, params, page) {
         page.content,
       ]),
     )
+  } else {
+    // Image save, either via context menu ("set-image") or while
+    // viewing an image in a separate browser tab
+    page.prefetch.push(page.url)
   }
 
   // Add other resources, if any

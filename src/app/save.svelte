@@ -147,13 +147,12 @@ SPDX-License-Identifier: GPL-3.0-only
       port.onMessage.addListener(async (msg) => {
         switch (msg.id) {
           case "set-image":
-            // Set the page to a new promise with the image's URL and title
-            // and add the URL to the prefetch list.
+            // Set the page to a new promise with the image's URL and title.
             title = getTitle("", msg.url)
             page = new Promise((resolve) => {
               resolve({
                 url: msg.url,
-                prefetch: [msg.url],
+                prefetch: [],
                 title: title,
                 metadata: {},
                 headers: {},
@@ -180,6 +179,9 @@ SPDX-License-Identifier: GPL-3.0-only
     state = States.Saving
     try {
       const payload = await page
+
+      // Current page HTML content does not matter in single image mode
+      if (isImage) payload.content = ""
 
       // Retrieve page's headers
       const pageRsp = await fetch(payload.url)
