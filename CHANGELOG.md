@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+### Improved
+- Improve page resource prefetch mechanism, by [@mislav](https://codeberg.org/mislav)
+- Unescape some JSON-LD metadata
+
+### Fixed
+- Choose largest image from srcset instead of the smallest, by [@mislav](https://codeberg.org/mislav)
+- Do not explicitly clean up class names matching "footnote", by [@mislav](https://codeberg.org/mislav)
+
 ## [2.5.5] - 2025-11-03
 ### Changed
 - New OAuth DCR for latest Readeck
