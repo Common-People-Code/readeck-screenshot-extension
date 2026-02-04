@@ -79,7 +79,7 @@ const varPalette = (name) => {
 }
 
 module.exports = {
-  content: ["addon/action/index.html", "src/**/*"],
+  content: ["addon/**/*.html", "src/**/*"],
   theme: {
     colors: {
       inherit: "inherit",

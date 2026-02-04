@@ -23,7 +23,6 @@ function manifest(browser) {
     ],
     host_permissions: ["http://*/*", "https://*/*"],
     background: {},
-    content_scripts: [],
     content_security_policy: {
       extension_pages: "script-src 'self'",
     },
@@ -57,6 +56,12 @@ function manifest(browser) {
       page: "settings.html",
       open_in_tab: true,
     },
+    web_accessible_resources: [
+      {
+        resources: ["oauth-callback.html"],
+        matches: ["http://*/*", "https://*/*"],
+      },
+    ],
   }
 
   switch (browser) {

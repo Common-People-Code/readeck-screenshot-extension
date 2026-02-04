@@ -6,6 +6,7 @@ path = [
     "README.md",
     "addon/**.png",
     "addon/**.svg",
+    "src/resources/*.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2023 Olivier Meunier <olivier@neokraft.net>"
