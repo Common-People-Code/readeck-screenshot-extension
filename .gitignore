@@ -5,3 +5,4 @@
 /addon/dist/*
 /addon/manifest.json
 /web-ext-artifacts
+/safari

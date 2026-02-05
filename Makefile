@@ -10,6 +10,7 @@ ADDON := ./addon
 SRC := ./src
 FIREFOX_PROFILE := ./profile.firefox
 CHROME_PROFILE := ./profile.chrome
+SAFARI_PROJECT := ./safari
 START_URL := https://longreads.com/
 
 CHROME_CMD := $(shell command -v chrome || command -v chromium || command -v chromium-browser)
@@ -113,3 +114,15 @@ release-chrome: clean source-lint source-build
 	dest=$(shell echo 'let x = require("./addon/manifest.json"); console.log(x.name + "-" + x.version)' | node -) ;\
 	(cd $(ADDON) && zip -qr -9 -X ../web-ext-artifacts/$$dest-chrome.zip .) ;\
 	echo "web-ext-artifacts/$$dest-chrome.zip writen"
+
+.PHONY: safari-build
+safari-build: export NODE_ENV=production
+safari-build: export TARGET_BROWSER=safari
+safari-build: clean source-lint source-build
+
+.PHONY: safari-convert
+safari-convert: safari-build
+	xcrun safari-web-extension-converter "$(ADDON)" \
+		--project-location "$(SAFARI_PROJECT)" \
+		--app-name "Readeck" \
+		--bundle-identifier "com.readeck.extension"

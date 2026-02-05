@@ -53,3 +53,15 @@ make moz-run
 ```
 make chrome-run
 ```
+
+### Safari
+
+Safari uses Apple's web extension converter.
+
+Convert the built extension into an Xcode project:
+
+```
+make safari-convert
+```
+
+After Xcode opens, select the target app (macOS or iOS) and run the project.
