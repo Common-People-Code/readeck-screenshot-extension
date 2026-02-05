@@ -84,6 +84,10 @@ function manifest(browser) {
     case "chrome":
       result.background.service_worker = "dist/background.js"
       break
+    case "safari":
+      result.name = "Readeck"
+      result.background.service_worker = "dist/background.js"
+      break
   }
 
   return result
