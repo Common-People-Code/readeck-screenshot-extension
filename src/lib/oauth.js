@@ -63,7 +63,7 @@ export function newState() {
  * @returns {string} OAuth Redirect URL
  */
 export function getRedirectURL() {
-  return browser.runtime.getURL("callback")
+  return browser.runtime.getURL("oauth-callback.html")
 }
 
 /**
@@ -121,74 +121,18 @@ export async function getClientInfo() {
  */
 export function oauthPrompt(url) {
   return new Promise(async (resolve, reject) => {
-    const {protocol, hostname, pathname} = new URL(url)
-
-    // Where we start
-    const currentTab = (
-      await browser.tabs.query({currentWindow: true, active: true})
-    )[0]
-
-    /**
-     * Request listener.
-     * It waits for the redirection response from the authorization POST,
-     * retrieves the query parameters and resolves the main promise.
-     *
-     * @param {browser.WebRequest.OnHeadersReceivedDetailsType} details request details
-     */
-    const onRequest = function (details) {
-      if (details.method != "POST" || details.statusCode != 302) {
-        return
-      }
-
-      // Fetch the redirection
-      const redir = details.responseHeaders.find(
-        (x) => x.name.toLowerCase() == "location",
-      )
-
-      // We can now close the tab and go back to the addon
-      browser.tabs.remove(details.tabId)
-      browser.tabs.update(currentTab.id, {active: true})
-
-      if (!redir) {
-        console.error("no redirection", details)
-        resolve(null)
-      }
-
-      resolve(Object.fromEntries(new URL(redir.value).searchParams))
-    }
-
-    /**
-     * Tab Listener
-     *
-     * @param {number} tabId Tab ID
-     * @param {browser.Tabs.OnUpdatedChangeInfoType} info Change information
-     * @param {browser.Tabs.Tab} tab Tab
-     */
-    const onTabLoaded = function (tabId, info, tab) {
-      if (info.status == "complete" && tab.url == url) {
-        // That's the tab we want, we can remove the listener
-        browser.tabs.onUpdated.removeListener(onTabLoaded)
-
-        // Listen to requests in this tab
-        browser.webRequest.onHeadersReceived.addListener(
-          onRequest,
-          {
-            urls: [`${protocol}//${hostname}${pathname}?*`],
-            tabId: tabId,
-          },
-          ["responseHeaders"],
-        )
-
-        // If the user closes the tab, resolve to access denied
-        browser.tabs.onRemoved.addListener(() => {
-          browser.webRequest.onHeadersReceived.removeListener(onRequest)
-          resolve({error: "access_denied"})
-        })
+    const onMessage = async function (message, sender) {
+      if (message.type == "oauth-redir") {
+        browser.runtime.onMessage.removeListener(onMessage)
+        resolve(message.params)
+        await browser.tabs.remove(sender.tab.id)
       }
     }
 
-    // Start the listener and open the authorization page.
-    browser.tabs.onUpdated.addListener(onTabLoaded)
+    // Start the message listener and open the authorization page.
+    // The redirected page (oauth-callback.html) will send a message
+    // containing the query parameters we need for token creation.
+    browser.runtime.onMessage.addListener(onMessage)
     await browser.tabs.create({
       active: true,
       url: url,
