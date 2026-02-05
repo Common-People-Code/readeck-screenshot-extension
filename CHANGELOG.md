@@ -1,8 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+### Added
+- Safari compatibility, by [@Nicel](https://codeberg.org/Nicell)
+
 ### Improved
-- Improve page resource prefetch mechanism, by [@mislav](https://codeberg.org/mislav)
+- Simpler Oauth, compatible with Safari
+- Page resource prefetch mechanism, by [@mislav](https://codeberg.org/mislav)
 - Unescape some JSON-LD metadata
 
 ### Fixed
