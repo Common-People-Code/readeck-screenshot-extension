@@ -51,6 +51,8 @@ module.exports = [
             "HTMLElement",
             "HTMLImageElement",
             "SVGSVGElement",
+            "HTMLObjectElement",
+            "HTMLCanvasElement",
             "InputEvent",
             "MouseEvent",
             "URL",
