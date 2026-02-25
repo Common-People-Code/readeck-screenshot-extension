@@ -126,6 +126,36 @@ function isSelection() {
 }
 
 /**
+ * shadowHosts yields each element under node that is a host to a shadow DOM.
+ *
+ * @param {Node} node The top of the DOM tree to search
+ * @yields {[number, Element]}
+ */
+function* shadowHosts(node) {
+  const tw = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT, (el) => {
+    if (el instanceof SVGSVGElement) return NodeFilter.FILTER_REJECT
+    else if (el.shadowRoot != null) return NodeFilter.FILTER_ACCEPT
+    else return NodeFilter.FILTER_SKIP
+  })
+  for (let i = 0; tw.nextNode(); i++) {
+    yield [i, tw.currentNode]
+  }
+}
+
+/**
+ * shadowRoots recursively yields each shadow root under node.
+ *
+ * @param {Node} node The top of the DOM tree to search
+ * @yields {ShadowRoot}
+ */
+function* shadowRoots(node) {
+  for (const [_, el] of shadowHosts(node)) {
+    yield el.shadowRoot
+    yield* shadowRoots(el.shadowRoot)
+  }
+}
+
+/**
  * getPage returns the page information ready to send to the worker process.
  *
  * @returns {Promise<PageObj>} The page information
@@ -178,6 +208,12 @@ async function getPage() {
     ),
   )
 
+  // Tag all the shadow host nodes with a unique attribute so that after cloning
+  // the whole document, we can map each copy to its equivalent in the original DOM.
+  for (const [i, el] of shadowHosts(document)) {
+    el.setAttribute("data-readeck-shadow-host", i)
+  }
+
   // Retrieve a copy of the document
   /** @type {Document} */
   let doc
@@ -193,9 +229,30 @@ async function getPage() {
     images = Array.from(findImages(document))
   }
 
-  if (!doc) {
-    return
+  // In the copy of the document, find all elements that are copies of shadow
+  // hosts from the original document, and make sure that they contain the
+  // serialized HTML representation of their original shadow DOM.
+  try {
+    doc.querySelectorAll("[data-readeck-shadow-host]").forEach((el) => {
+      const hostId = el.getAttribute("data-readeck-shadow-host")
+      const host = document.querySelector(
+        `[data-readeck-shadow-host="${hostId}"]`,
+      )
+      const serializeRoots = [host.shadowRoot]
+      for (const sr of shadowRoots(host.shadowRoot)) {
+        serializeRoots.push(sr)
+      }
+      el.innerHTML = host.getHTML({shadowRoots: serializeRoots})
+    })
+  } catch (e) {
+    console.error(`error serializing shadow DOM: ${e}`)
   }
+
+  // Clean up temporary attributes from the original document.
+  document
+    .querySelectorAll("[data-readeck-shadow-host]")
+    .forEach((el) => el.removeAttribute("data-readeck-shadow-host"))
+
   sendProgress(60)
 
   // Remove the content-type metadata
