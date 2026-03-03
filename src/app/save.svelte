@@ -43,6 +43,7 @@ SPDX-License-Identifier: GPL-3.0-only
   let isArchived = undefined
   let isMarked = undefined
   let error = ""
+  let timer
 
   /** @type {Promise<import("../content-script/content-script").PageObj>} */
   let page
@@ -56,14 +57,25 @@ SPDX-License-Identifier: GPL-3.0-only
   $: archiveLabel = isArchived ? "Remove from archive" : "Add to archive"
 
   $: {
-    if (bookmarkID && (isArchived !== undefined || isMarked !== undefined)) {
-      const params = {}
+    if (
+      bookmarkID &&
+      (isArchived !== undefined ||
+        isMarked !== undefined ||
+        title !== undefined ||
+        labels !== undefined)
+    ) {
+      const params = {
+        title,
+        labels,
+      }
+
       if (isArchived !== undefined) {
         params["is_archived"] = isArchived
       }
       if (isMarked !== undefined) {
         params["is_marked"] = isMarked
       }
+
       updateBookmark(bookmarkID, params)
     }
   }
@@ -83,6 +95,16 @@ SPDX-License-Identifier: GPL-3.0-only
       isMarked = undefined
       labels = []
     }
+  }
+
+  /**
+   * debounce calls the given function after some time.
+   *
+   * @param {() => void} fn Called function
+   */
+  function debounce(fn) {
+    clearTimeout(timer)
+    timer = setTimeout(fn, 750)
   }
 
   /**
@@ -340,18 +362,39 @@ SPDX-License-Identifier: GPL-3.0-only
             >Open in Readeck</a>
         </p>
 
-        <ul class="my-4 flex gap-2">
+        <div class="w-full">
+          <label for="title" class="block font-semibold">Title</label>
+          <input
+            type="text"
+            id="title"
+            class="w-full form-input min-h-11"
+            value={title}
+            on:keyup={({target: {value}}) => {
+              debounce(() => {
+                title = value
+              })
+            }} />
+
+          <div class="mt-2 mb-4">
+            <span class="flex gap-2">
+              <label for="label" class="font-semibold">Labels</label>
+            </span>
+            <Labels bind:labels={labels} options={$labelList} />
+          </div>
+        </div>
+
+        <ul class="my-2 w-full flex flex-col gap-2">
           <li>
             <button
               on:click={() => (isMarked = !isMarked)}
-              class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white">
+              class="p-2 w-full border border-primary rounded text-primary hf:bg-primary hf:text-white">
               <span class={favoriteIcon}></span>
               {favoriteLabel}</button>
           </li>
           <li>
             <button
               on:click={() => (isArchived = !isArchived)}
-              class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white">
+              class="p-2 w-full border border-primary rounded text-primary hf:bg-primary hf:text-white">
               <span class={archiveIcon}></span>
               {archiveLabel}</button>
           </li>
