@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 const colors = require("tailwindcss/colors")
+const {addDynamicIconSelectors} = require("@iconify/tailwind")
 
 const palette = {
   blue: {
@@ -109,5 +110,5 @@ module.exports = {
     },
   },
 
-  plugins: [require("./src/ui/interactions")],
+  plugins: [require("./src/ui/interactions"), addDynamicIconSelectors()],
 }

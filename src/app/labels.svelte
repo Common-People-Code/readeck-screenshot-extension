@@ -6,8 +6,6 @@ SPDX-License-Identifier: GPL-3.0-only
 <script>
   "use strict"
 
-  import Icon from "./icon.svelte"
-
   /** @type {Array<string>} Label list */
   export let labels = []
 
@@ -215,7 +213,7 @@ SPDX-License-Identifier: GPL-3.0-only
             class="py-[0.1rem] border-l border-blue-200 fill-red-900 enabled:hf:fill-red-700 enabled:hf:bg-blue-200 enabled:hf:ring-0 rounded-r"
             disabled={disabled}
             on:click|preventDefault={() => removeLabel(label)}>
-            <Icon name="close" class="text-xl"></Icon>
+            <span class="icon-[bx--x] text-xl"></span>
           </button>
         </li>
       {/each}
@@ -241,14 +239,15 @@ SPDX-License-Identifier: GPL-3.0-only
           type="button"
           tabindex="-1"
           class="fill-gray-500 hf:fill-primary"
+          title="toggle label list"
           on:click={() => {
             listVisible = !listVisible
             inputElement.focus()
           }}>
           {#if listVisible}
-            <Icon name="chevron-up" class="text-lg"></Icon>
+            <span class="icon-[bx--chevron-up] text-lg"></span>
           {:else}
-            <Icon name="chevron-down" class="text-lg"></Icon>
+            <span class="icon-[bx--chevron-down] text-lg"></span>
           {/if}
         </button>
       </div>

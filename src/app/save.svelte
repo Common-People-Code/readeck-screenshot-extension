@@ -11,7 +11,6 @@ SPDX-License-Identifier: GPL-3.0-only
   import {savePage, getBookmark, updateBookmark} from "../lib/readeck-api"
   import {currentTab} from "../lib/tab"
   import {connected, labelList, serverURL} from "../lib/store"
-  import Icon from "./icon.svelte"
   import Labels from "./labels.svelte"
   import Progress from "./progress.svelte"
   import {imageTypes} from "../consts"
@@ -51,9 +50,9 @@ SPDX-License-Identifier: GPL-3.0-only
   $: disabled = !$connected || state != States.Initial
   $: bookmarkLink = new URL(`bookmarks/${bookmarkID}`, $serverURL).toString()
 
-  $: favoriteIcon = isMarked ? "favorite-on" : "favorite-off"
+  $: favoriteIcon = isMarked ? "icon-[bxs--heart]" : "icon-[bx--heart]"
   $: favoriteLabel = isMarked ? "Remove from favorites" : "Add to favorites"
-  $: archiveIcon = isArchived ? "archive-on" : "archive-off"
+  $: archiveIcon = isArchived ? "icon-[bxs--archive]" : "icon-[bx--archive]"
   $: archiveLabel = isArchived ? "Remove from archive" : "Add to archive"
 
   $: {
@@ -278,8 +277,9 @@ SPDX-License-Identifier: GPL-3.0-only
         {#if !isArticle && !isSelection && !isImage}
           <div
             class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
-            <span class="fill-blue-700"
-              ><Icon name="info" class="text-2xl"></Icon></span>
+            <span class="text-blue-700">
+              <span class="icon-[bx--info-circle] text-2xl"></span>
+            </span>
             <p class="grow">
               This page doesn't seem to be an article. You may try to save a
               selection instead of the whole page if Readeck yields unexpected
@@ -345,14 +345,14 @@ SPDX-License-Identifier: GPL-3.0-only
             <button
               on:click={() => (isMarked = !isMarked)}
               class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white">
-              <Icon name={favoriteIcon} class="fill-current"></Icon>
+              <span class={favoriteIcon}></span>
               {favoriteLabel}</button>
           </li>
           <li>
             <button
               on:click={() => (isArchived = !isArchived)}
-              class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white"
-              ><Icon name={archiveIcon} class="fill-current"></Icon>
+              class="p-2 border border-primary rounded-full text-primary hf:bg-primary hf:text-white">
+              <span class={archiveIcon}></span>
               {archiveLabel}</button>
           </li>
         </ul>

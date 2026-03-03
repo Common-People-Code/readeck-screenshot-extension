@@ -118,4 +118,9 @@ body {
   .break-anywhere {
     overflow-wrap: anywhere;
   }
+
+  *[class*="icon-["] {
+    position: relative;
+    top: 0.08em;
+  }
 }
