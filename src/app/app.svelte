@@ -119,21 +119,23 @@ SPDX-License-Identifier: GPL-3.0-only
 
   {#if $token}
     <div
-      class="border-t-gray-200 bg-gray-100 border-t px-3 py-4 flex gap-2 items-center">
+      class="border-t-gray-200 bg-gray-100 border-t px-3 py-4 flex gap-2 items-center connected-on">
       {#if $connected}
         <span class="grow">
           Connected as <strong>{$username}</strong> on
           <a
             href={server}
             on:click={navigateTo}
-            class="text-primary font-semibold hf:text-primary-dark">{domain}</a>
+            class="text-primary font-semibold hf:text-primary-dark break-anywhere"
+            >{domain}</a>
         </span>
       {:else}
         <span class="grow">
           You are not connected to <a
             href={server}
             on:click={navigateTo}
-            class="text-primary font-semibold hf:text-primary-dark">{domain}</a>
+            class="text-primary font-semibold hf:text-primary-dark break-anywhere"
+            >{domain}</a>
         </span>
       {/if}
       <span>

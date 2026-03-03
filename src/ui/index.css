@@ -114,4 +114,8 @@ body {
     @apply enabled:hf:border-primary;
     @apply disabled:text-gray-300 disabled:cursor-not-allowed disabled:hf:border-inherit;
   }
+
+  .break-anywhere {
+    overflow-wrap: anywhere;
+  }
 }
