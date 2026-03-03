@@ -285,16 +285,26 @@ SPDX-License-Identifier: GPL-3.0-only
 
         <div class="mt-2 mb-4">
           <span class="flex gap-2">
-            <label for="label" class="font-semibold">Labels</label>
+            <label for="label" class="grow font-semibold">Labels</label>
             {#if keywords.length > 0}
-              <div class="ml-auto">
-                <button
-                  type="button"
-                  class="font-semibold text-primary hf:text-primary-dark"
-                  on:click={() => {
-                    labels = [...new Set(labels.concat(keywords))]
-                  }}>Use page keywords</button>
-              </div>
+              <button
+                type="button"
+                class="font-semibold text-primary hf:text-primary-dark"
+                on:click={() => {
+                  labels = [...new Set(labels.concat(keywords))]
+                }}>
+                <span class="icon-[bx--purchase-tag-alt]"></span>
+                Use page keywords</button>
+            {/if}
+            {#if labels.length > 0}
+              <button
+                type="button"
+                class="font-semibold text-red-900 hf:text-red-800"
+                on:click={() => {
+                  labels = []
+                }}>
+                <span class="icon-[bx--x-circle]"></span>
+                Clear all</button>
             {/if}
           </span>
           <Labels
@@ -384,7 +394,17 @@ SPDX-License-Identifier: GPL-3.0-only
 
           <div class="mt-2 mb-4">
             <span class="flex gap-2">
-              <label for="label" class="font-semibold">Labels</label>
+              <label for="label" class="grow font-semibold">Labels</label>
+              {#if labels.length > 0}
+                <button
+                  type="button"
+                  class="font-semibold text-red-900 hf:text-red-800"
+                  on:click={() => {
+                    labels = []
+                  }}>
+                  <span class="icon-[bx--x-circle]"></span>
+                  Clear all</button>
+              {/if}
             </span>
             <Labels bind:labels={labels} options={$labelList} />
           </div>
