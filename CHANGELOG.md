@@ -1,12 +1,12 @@
 # Changelog
 
-## [2.6.1]
+## [2.6.2] - 2026-03-04
 ### Added
 - Shadow DOM support, by [@mislav](https://codeberg.org/mislav)
 - Capture canvas elements as images, by [@mislav](https://codeberg.org/mislav)
 - Change title, labels and read status after saving a bookmark
 
-## [2.6.0]
+## [2.6.0] - 2026-02-06
 ### Added
 - Safari compatibility, by [@Nicel](https://codeberg.org/Nicell)
 
