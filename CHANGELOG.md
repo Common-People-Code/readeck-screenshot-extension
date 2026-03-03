@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.6.1]
 ### Added
 - Shadow DOM support, by [@mislav](https://codeberg.org/mislav)
 - Capture canvas elements as images, by [@mislav](https://codeberg.org/mislav)
