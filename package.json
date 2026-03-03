@@ -11,6 +11,7 @@
   "devDependencies": {
     "@iconify-json/bx": "^1.2.3",
     "@iconify-json/bxs": "^1.2.3",
+    "@iconify-json/mdi": "^1.2.3",
     "@iconify/tailwind": "^1.2.0",
     "@types/webextension-polyfill": "^0.12.5",
     "cssnano": "^7.1.2",

@@ -293,7 +293,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 on:click={() => {
                   labels = [...new Set(labels.concat(keywords))]
                 }}>
-                <span class="icon-[bx--purchase-tag-alt]"></span>
+                <span class="icon-[mdi--tags]"></span>
                 Use page keywords</button>
             {/if}
             {#if labels.length > 0}
@@ -395,6 +395,16 @@ SPDX-License-Identifier: GPL-3.0-only
           <div class="mt-2 mb-4">
             <span class="flex gap-2">
               <label for="label" class="grow font-semibold">Labels</label>
+              {#if keywords.length > 0}
+                <button
+                  type="button"
+                  class="font-semibold text-primary hf:text-primary-dark"
+                  on:click={() => {
+                    labels = [...new Set(labels.concat(keywords))]
+                  }}>
+                  <span class="icon-[mdi--tags]"></span>
+                  Use page keywords</button>
+              {/if}
               {#if labels.length > 0}
                 <button
                   type="button"
