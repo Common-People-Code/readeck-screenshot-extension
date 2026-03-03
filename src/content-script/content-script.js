@@ -52,18 +52,11 @@ async function loadImage(img) {
 }
 
 /**
- * @typedef selectionResult
- * @type {object}
- * @property {Document} document A new Document containing the selection's cloned content
- * @property {Array<HTMLImageElement|SVGSVGElement>} images Images from the selection in original document
- */
-
-/**
  * getSelection copies all the selected contents into a new HTML document.
- * The content is copied into a section with an ID "article" so it will be seen
+ * The content is copied into a section with class "main" so it will be seen
  * as the article content by Readeck content extractor.
  *
- * @returns {selectionResult} Document and images for the selection
+ * @returns {Document} A document containing cloned contents of the selection
  */
 function getSelection() {
   // Prepare a document to copy the selection into
@@ -76,8 +69,6 @@ function getSelection() {
   html.appendChild(document.head.cloneNode(true))
   html.appendChild(body)
   doc.appendChild(html)
-
-  const images = []
 
   const selection = window.getSelection()
   for (let i = 0; i < selection.rangeCount; i++) {
@@ -95,16 +86,9 @@ function getSelection() {
       section.appendChild(document.createElement("hr"))
     }
     section.appendChild(container)
-
-    findImages(originalContainer).forEach((el) => {
-      if (range.intersectsNode(el)) images.push(el)
-    })
   }
 
-  return {
-    document: doc,
-    images,
-  }
+  return doc
 }
 
 /**
@@ -153,6 +137,27 @@ function* shadowRoots(node) {
     yield el.shadowRoot
     yield* shadowRoots(el.shadowRoot)
   }
+}
+
+/**
+ * cloneShadowDOM deep-copies the shadow DOM from root and populates target with it.
+ *
+ * @param {Element} target The target element to copy shadow DOM into
+ * @param {ShadowRoot} root The shadow root node to copy the contents of
+ */
+function cloneShadowDOM(target, root) {
+  // Avoid assigning to target.innerHTML since that triggers a warning from webext lint.
+  new DOMParser()
+    .parseFromString(
+      root.getHTML({
+        shadowRoots: [...shadowRoots(root)],
+      }),
+      "text/html",
+    )
+    .querySelector("body")
+    .childNodes.forEach((el) => {
+      if (!(el instanceof HTMLStyleElement)) target.appendChild(el)
+    })
 }
 
 /**
@@ -214,19 +219,23 @@ async function getPage() {
     el.setAttribute("data-readeck-shadow-host", i)
   }
 
+  /** @type {Map<number, Element>} */
+  const imageMap = new Map()
+  let imageIndex = 0
+  for (const el of imageNodes(document)) {
+    el.setAttribute("data-readeck-image", imageIndex)
+    imageMap.set(imageIndex, el)
+    imageIndex++
+  }
+
   // Retrieve a copy of the document
   /** @type {Document} */
   let doc
-  /** @type {Array<HTMLImageElement | SVGSVGElement>} */
-  let images
   if (isSelection()) {
-    const result = getSelection()
-    doc = result.document
-    images = result.images
+    doc = getSelection()
     page.fromSelection = true
   } else {
     doc = document.cloneNode(true)
-    images = Array.from(findImages(document))
   }
 
   // In the copy of the document, find all elements that are copies of shadow
@@ -238,24 +247,7 @@ async function getPage() {
       const host = document.querySelector(
         `[data-readeck-shadow-host="${hostId}"]`,
       )
-      const serializeRoots = [host.shadowRoot]
-      for (const sr of shadowRoots(host.shadowRoot)) {
-        serializeRoots.push(sr)
-      }
-
-      // We could inject the host's HTML to el.innerHTML but it triggers
-      // a warning from webext lint.
-      // We then parse the host's HTML and inject its content.
-      new DOMParser()
-        .parseFromString(
-          host.getHTML({shadowRoots: serializeRoots}),
-          "text/html",
-        )
-        .getRootNode({composed: true})
-        .querySelectorAll("template") // in FF, the template is in the head element
-        .forEach((e) => {
-          el.appendChild(e)
-        })
+      cloneShadowDOM(el, host.shadowRoot)
     })
   } catch (e) {
     console.error(`error serializing shadow DOM: ${e}`)
@@ -265,6 +257,10 @@ async function getPage() {
   document
     .querySelectorAll("[data-readeck-shadow-host]")
     .forEach((el) => el.removeAttribute("data-readeck-shadow-host"))
+
+  for (const el of imageMap.values()) {
+    el.removeAttribute("data-readeck-image")
+  }
 
   sendProgress(60)
 
@@ -306,8 +302,11 @@ async function getPage() {
   })
 
   // Final pass normalizing various image types
-  findImages(doc).forEach((el, i) => {
-    const original = images[i]
+  doc.querySelectorAll("[data-readeck-image]").forEach((el) => {
+    const original = imageMap.get(Number(el.getAttribute("data-readeck-image")))
+    if (!original) {
+      console.error("failed to find original image for %o", el)
+    }
 
     if (original instanceof HTMLObjectElement) {
       // Handle <object type="image/*" data="...">
@@ -340,13 +339,39 @@ async function getPage() {
 }
 
 /**
- * findImages finds all img and svg elements contained in node.
+ * imageNodes yields each img, svg, canvas, and object element under the given
+ * node, including those under shadow DOMs.
  *
- * @param {Document | Element} node The DOM node to search within
- * @returns {NodeListOf<HTMLImageElement | SVGSVGElement | HTMLObjectElement | HTMLCanvasElement>} Resulting node list
+ * @param {Node} node The top of the DOM tree to search
+ * @yields {HTMLImageElement | SVGSVGElement | HTMLObjectElement | HTMLCanvasElement}
  */
-function findImages(node) {
-  return node.querySelectorAll("img, svg, object[type^='image/'][data], canvas")
+function* imageNodes(node) {
+  const tw = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT, (el) => {
+    if (
+      el instanceof HTMLObjectElement &&
+      el.getAttribute("type")?.startsWith("image/") &&
+      el.hasAttribute("data")
+    ) {
+      return NodeFilter.FILTER_ACCEPT
+    }
+    if (
+      el.shadowRoot != null ||
+      el instanceof SVGSVGElement ||
+      el instanceof HTMLImageElement ||
+      el instanceof HTMLCanvasElement
+    ) {
+      return NodeFilter.FILTER_ACCEPT
+    } else {
+      return NodeFilter.FILTER_SKIP
+    }
+  })
+  while (tw.nextNode()) {
+    if (tw.currentNode.shadowRoot != null) {
+      yield* imageNodes(tw.currentNode.shadowRoot)
+    } else {
+      yield tw.currentNode
+    }
+  }
 }
 
 /**
