@@ -235,11 +235,23 @@ async function getPage() {
     if (x.src) addPrefetch(x.src)
   })
 
-  // Save the true display dimensions of all images to
-  // "data-readeck-width" and "data-readeck-height" attributes
+  // Final pass normalizing various image types
   findImages(doc).forEach((el, i) => {
+    const original = images[i]
+
+    if (original instanceof HTMLObjectElement) {
+      // Handle <object type="image/*" data="...">
+      addPrefetch(original.data)
+    } else if (original instanceof HTMLCanvasElement) {
+      // Convert <canvas> to <img src>
+      const newEl = doc.createElement("img")
+      newEl.setAttribute("src", original.toDataURL("image/png"))
+      el.replaceWith(newEl)
+      el = newEl
+    }
+
     // Read rendered dimensions of the source image from the original document
-    const {clientWidth, clientHeight} = images[i]
+    const {clientWidth, clientHeight} = original
     if (clientWidth > 0) {
       el.setAttribute("data-readeck-width", clientWidth)
     }
@@ -261,10 +273,10 @@ async function getPage() {
  * findImages finds all img and svg elements contained in node.
  *
  * @param {Document | Element} node The DOM node to search within
- * @returns {NodeListOf<HTMLImageElement | SVGSVGElement>} Resulting node list
+ * @returns {NodeListOf<HTMLImageElement | SVGSVGElement | HTMLObjectElement | HTMLCanvasElement>} Resulting node list
  */
 function findImages(node) {
-  return node.querySelectorAll("img, svg")
+  return node.querySelectorAll("img, svg, object[type^='image/'][data], canvas")
 }
 
 /**
