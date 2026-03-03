@@ -42,6 +42,7 @@ SPDX-License-Identifier: GPL-3.0-only
   let bookmarkID = ""
   let isArchived = undefined
   let isMarked = undefined
+  let isRead = undefined
   let error = ""
   let timer
 
@@ -55,11 +56,14 @@ SPDX-License-Identifier: GPL-3.0-only
   $: favoriteLabel = isMarked ? "Remove from favorites" : "Add to favorites"
   $: archiveIcon = isArchived ? "icon-[bxs--archive]" : "icon-[bx--archive]"
   $: archiveLabel = isArchived ? "Remove from archive" : "Add to archive"
+  $: readIcon = isRead ? "icon-[bxs--check-circle]" : "icon-[bx--check-circle]"
+  $: readLabel = isRead ? "Mark as unread" : "Mark a read"
 
   $: {
     if (
       bookmarkID &&
-      (isArchived !== undefined ||
+      (isRead !== undefined ||
+        isArchived !== undefined ||
         isMarked !== undefined ||
         title !== undefined ||
         labels !== undefined)
@@ -69,6 +73,9 @@ SPDX-License-Identifier: GPL-3.0-only
         labels,
       }
 
+      if (isRead !== undefined) {
+        params["read_progress"] = isRead ? 100 : 0
+      }
       if (isArchived !== undefined) {
         params["is_archived"] = isArchived
       }
@@ -384,6 +391,13 @@ SPDX-License-Identifier: GPL-3.0-only
         </div>
 
         <ul class="my-2 w-full flex flex-col gap-2">
+          <li>
+            <button
+              on:click={() => (isRead = !isRead)}
+              class="p-2 w-full border border-primary rounded text-primary hf:bg-primary hf:text-white">
+              <span class={readIcon}></span>
+              {readLabel}</button>
+          </li>
           <li>
             <button
               on:click={() => (isMarked = !isMarked)}
