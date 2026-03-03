@@ -58,7 +58,7 @@ make chrome-run
 
 Safari uses Apple's web extension converter.
 
-In Safari, you need to go in: Settings → Developer → Allow unsigned extensions.
+In Safari, you need to go in: **Settings > Developer > Allow unsigned extensions**.
 Convert the built extension into an Xcode project:
 
 ```
@@ -66,4 +66,4 @@ make safari-convert
 ```
 
 After Xcode opens, select the target app (macOS or iOS) and run the project.
-Allow the extension in Settings → Extensions → Readeck.
+Allow the extension in **Settings > Extensions > Readeck**.
