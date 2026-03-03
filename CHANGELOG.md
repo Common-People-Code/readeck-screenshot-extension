@@ -4,6 +4,7 @@
 ### Added
 - Safari compatibility, by [@Nicel](https://codeberg.org/Nicell)
 - Capture canvas elements as images, by [@mislav](https://codeberg.org/mislav)
+- Shadow DOM support, by [@mislav](https://codeberg.org/mislav)
 
 ### Improved
 - Simpler Oauth, compatible with Safari
