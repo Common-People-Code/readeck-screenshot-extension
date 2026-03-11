@@ -33,9 +33,7 @@ const fixup = (value) => Math.round(clamp(value) * 255)
  * @param {boolean} [options.reversed=false] reversed
  * @returns {Array<import("culori").Rgb>} Color list
  */
-function getScale(
-  options = {base, from, to, gamma, inoutsine, smoothstep, reversed},
-) {
+function getScale(options = {}) {
   options = {
     gamma: null,
     inoutsine: false,
@@ -49,10 +47,10 @@ function getScale(
   let to = okhsl(options.to || "#000")
 
   const helpers = []
-  if (!!options.inoutsine) {
+  if (options.inoutsine) {
     helpers.push(easingInOutSine)
   }
-  if (!!options.smoothstep) {
+  if (options.smoothstep) {
     helpers.push(easingSmoothstep)
   }
   if (options.gamma !== null) {
@@ -63,7 +61,7 @@ function getScale(
 
   let res = twScale.map((x) => x / 1000).map(inpterpolator)
 
-  if (!!options.reversed) {
+  if (options.reversed) {
     res.reverse()
   }
 

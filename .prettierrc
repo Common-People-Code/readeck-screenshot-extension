@@ -10,7 +10,7 @@
   "useTabs": false,
   "bracketSameLine": true,
 
-  "svelteSortOrder" : "options-scripts-markup-styles",
+  "svelteSortOrder": "options-scripts-markup-styles",
   "svelteStrictMode": false,
   "svelteAllowShorthand": false,
   "svelteIndentScriptAndStyle": true,

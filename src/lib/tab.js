@@ -6,7 +6,7 @@
 import browser from "webextension-polyfill"
 import {get, writable} from "svelte/store"
 
-import {imageTypes, allowedSchemes} from "../consts"
+import {allowedSchemes} from "../consts"
 
 /** @type {import("svelte/store").Writable<TabItem>} */
 export const currentTab = writable()
@@ -86,7 +86,7 @@ export class TabItem {
     }
     const port = this.port
 
-    return new Promise(async (resolve, reject) => {
+    return new Promise((resolve, reject) => {
       /**
        * onMessage get the response from the content-script and
        * resolves or rejects the promise.
@@ -94,7 +94,7 @@ export class TabItem {
        * @param {object} m Response message
        * @returns {any} Command result
        */
-      async function onMessage(m) {
+      const onMessage = function (m) {
         if (m.type != "result" || m.id !== message.id) {
           return
         }
@@ -143,7 +143,7 @@ export class TabItem {
 
     const tabId = this.tab.id
 
-    this.port = await new Promise(async (resolve) => {
+    this.port = await new Promise((resolve) => {
       const onConnect = (p) => {
         if (p.sender.tab && p.sender.tab.id == tabId) {
           resolve(p)
@@ -153,19 +153,21 @@ export class TabItem {
       browser.runtime.onConnect.addListener(onConnect)
 
       // Load content script
-      try {
-        const res = await browser.scripting.executeScript({
+      browser.scripting
+        .executeScript({
           files: ["/dist/content-script.js"],
           target: {tabId: this.tab.id},
         })
-        if (res.length == 0) {
-          browser.runtime.onConnect.removeListener(onConnect)
+        .then((res) => {
+          if (res.length == 0) {
+            browser.runtime.onConnect.removeListener(onConnect)
+            resolve(null)
+          }
+        })
+        .catch(() => {
+          this.disconnect()
           resolve(null)
-        }
-      } catch (e) {
-        this.disconnect()
-        resolve(null)
-      }
+        })
     })
     this.canSave = this.port !== null
   }

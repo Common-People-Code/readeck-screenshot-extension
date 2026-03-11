@@ -266,7 +266,7 @@ if (browser.commands !== undefined) {
 
 // Create the context menu
 if (browser.contextMenus !== undefined) {
-  browser.runtime.onInstalled.addListener(async (details) => {
+  browser.runtime.onInstalled.addListener(async () => {
     await browser.contextMenus.removeAll()
     const p = browser.contextMenus.create({
       id: "readeck",
@@ -307,6 +307,7 @@ if (browser.contextMenus !== undefined) {
   browser.contextMenus.onClicked.addListener((info) => {
     switch (info.menuItemId) {
       case "open-readeck":
+        /* eslint-disable-next-line no-case-declarations */
         let onReady
         if (info.mediaType == "image") {
           onReady = (port) => {

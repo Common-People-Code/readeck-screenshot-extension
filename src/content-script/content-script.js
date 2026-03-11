@@ -207,7 +207,7 @@ async function getPage() {
   const allImages = Array.from(document.images)
   await Promise.all(
     Array.from(allImages).map((img) =>
-      loadImage(img).then((val) => {
+      loadImage(img).then(() => {
         sendProgress(parseInt((++count * 50) / allImages.length))
       }),
     ),
