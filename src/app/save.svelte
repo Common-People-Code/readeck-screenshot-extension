@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
   import Progress from "./progress.svelte"
   import {imageTypes} from "../consts"
   import {navigateTo} from "../lib/tab"
+  import {slide} from 'svelte/transition'
 
   const States = Object.freeze({
     Initial: 0,
@@ -49,7 +50,7 @@ SPDX-License-Identifier: GPL-3.0-only
   /** @type {Promise<import("../content-script/content-script").PageObj>} */
   let page
 
-  $: disabled = !$connected || state == States.Saving
+  $: disabled = !$connected || ( state !== States.Initial && state !== States.Done )
   $: bookmarkLink = new URL(`bookmarks/${bookmarkID}`, $serverURL).toString()
 
   $: favoriteIcon = isMarked ? "icon-[bxs--heart]" : "icon-[bx--heart]"
@@ -284,6 +285,20 @@ SPDX-License-Identifier: GPL-3.0-only
       
     {:else}
 
+      {#if state == States.Done && bookmarkID}
+        <div transition:slide={{ axis: 'y', duration: 150 }}> 
+          <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
+
+          <p class="my-4 text-center">
+            <a
+              href={bookmarkLink}
+              on:click={navigateTo}
+              class="text-primary font-semibold hf:text-primary-dark"
+              >Open in Readeck</a>
+          </p>
+        </div>
+      {/if}
+
       <div class="w-full">
         <label for="title" class="block font-semibold">Title</label>
 
@@ -359,9 +374,9 @@ SPDX-License-Identifier: GPL-3.0-only
           {/if}
         </button>
       {:else if state == States.Saving}
-        <h1 class="mb-4 text-lg text-center">Saving Bookmark</h1>
+        <h2 class="font-semibold text-base text-center mb-2">Saving Bookmark</h2>
         <Progress progress={Math.min(100, progress)}></Progress>
-        <p class="mt-4 text-base text-center">
+        <p class="mt-2 text-center">
           {#if savingState == SavingStates.Content}
             Processing content
           {:else if savingState == SavingStates.Saving}
@@ -370,20 +385,6 @@ SPDX-License-Identifier: GPL-3.0-only
             Bookmark saved.<br />
             Waiting for Readeck's link.
           {/if}
-        </p>
-      {/if}
-
-      {#if state == States.Done}
-        <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
-      {/if}
-
-      {#if bookmarkID}
-        <p class="my-4 text-center">
-          <a
-            href={bookmarkLink}
-            on:click={navigateTo}
-            class="text-primary font-semibold hf:text-primary-dark"
-            >Open in Readeck</a>
         </p>
       {/if}
 
