@@ -271,7 +271,7 @@ SPDX-License-Identifier: GPL-3.0-only
   }
 </script>
 
-<div class="flex-grow px-3 flex flex-col justify-center items-center">
+<div class="flex-grow px-3 flex flex-col items-center">
   {#if $currentTab.canSave}
 
     {#if state == States.Error}
@@ -283,20 +283,6 @@ SPDX-License-Identifier: GPL-3.0-only
       <p class="font-semibold">{error}</p>
       
     {:else}
-
-      {#if state == States.Done}
-        <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
-      {/if}
-
-      {#if bookmarkID}
-        <p class="my-4 text-center">
-          <a
-            href={bookmarkLink}
-            on:click={navigateTo}
-            class="text-primary font-semibold hf:text-primary-dark"
-            >Open in Readeck</a>
-        </p>
-      {/if}
 
       <div class="w-full">
         <label for="title" class="block font-semibold">Title</label>
@@ -373,9 +359,9 @@ SPDX-License-Identifier: GPL-3.0-only
           {/if}
         </button>
       {:else if state == States.Saving}
-        <h1 class="mb-4 text-xl text-center">Saving Bookmark</h1>
+        <h1 class="mb-4 text-lg text-center">Saving Bookmark</h1>
         <Progress progress={Math.min(100, progress)}></Progress>
-        <p class="mt-4 text-md text-center">
+        <p class="mt-4 text-base text-center">
           {#if savingState == SavingStates.Content}
             Processing content
           {:else if savingState == SavingStates.Saving}
@@ -384,6 +370,20 @@ SPDX-License-Identifier: GPL-3.0-only
             Bookmark saved.<br />
             Waiting for Readeck's link.
           {/if}
+        </p>
+      {/if}
+
+      {#if state == States.Done}
+        <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
+      {/if}
+
+      {#if bookmarkID}
+        <p class="my-4 text-center">
+          <a
+            href={bookmarkLink}
+            on:click={navigateTo}
+            class="text-primary font-semibold hf:text-primary-dark"
+            >Open in Readeck</a>
         </p>
       {/if}
 
