@@ -11,12 +11,12 @@ eslint-disable
   jsdoc/check-param-names,
   jsdoc/check-tag-names,
   jsdoc/no-multi-asterisks,
-  jsdoc/no-undefined-types,
   jsdoc/require-jsdoc,
   jsdoc/require-param,
   jsdoc/require-param-description,
   jsdoc/require-param-type,
   jsdoc/require-returns,
+  no-useless-escape,
 */
 
 const REGEXPS = {
@@ -352,7 +352,7 @@ function getJSONLD(doc) {
  *
  * @return Object with optional "excerpt" and "byline" properties
  */
-function getArticleMetadata(doc) {
+export function getArticleMetadata(doc) {
   var metadata = {}
   var values = {}
   var metaElements = doc.getElementsByTagName("meta")
@@ -401,7 +401,7 @@ function getArticleMetadata(doc) {
 
   // Escape JSON-LD values
   for (let k of ["title", "byline", "excerpt", "siteName"]) {
-    if (!!jsonld[k]) {
+    if (jsonld[k]) {
       jsonld[k] = _unescapeJSONldValue(jsonld[k])
     }
   }
@@ -457,8 +457,4 @@ function getArticleMetadata(doc) {
     )
 
   return metadata
-}
-
-module.exports = {
-  getArticleMetadata,
 }

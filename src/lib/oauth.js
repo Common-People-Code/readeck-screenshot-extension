@@ -116,16 +116,16 @@ export async function getClientInfo() {
  * Note: we could have used browser.identity instead but it's
  * not available on Firefox for Android, nor Safari,
  *
- * @param {*} url Authorization URL
+ * @param {string} url Authorization URL
  * @returns {Promise<OauthCodeResponse|null>} Oauth code or error
  */
 export function oauthPrompt(url) {
-  return new Promise(async (resolve, reject) => {
-    const onMessage = async function (message, sender) {
+  return new Promise((resolve) => {
+    const onMessage = function (message, sender) {
       if (message.type == "oauth-redir") {
         browser.runtime.onMessage.removeListener(onMessage)
         resolve(message.params)
-        await browser.tabs.remove(sender.tab.id)
+        browser.tabs.remove(sender.tab.id)
       }
     }
 
@@ -133,7 +133,7 @@ export function oauthPrompt(url) {
     // The redirected page (oauth-callback.html) will send a message
     // containing the query parameters we need for token creation.
     browser.runtime.onMessage.addListener(onMessage)
-    await browser.tabs.create({
+    browser.tabs.create({
       active: true,
       url: url,
     })

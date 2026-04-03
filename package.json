@@ -9,6 +9,7 @@
   },
   "license": "GPL-3.0-only",
   "devDependencies": {
+    "@eslint/js": "^9.39.3",
     "@iconify-json/bx": "^1.2.3",
     "@iconify-json/bxs": "^1.2.3",
     "@iconify-json/mdi": "^1.2.3",

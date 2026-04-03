@@ -26,7 +26,7 @@ const LICENSE_HEADER = [
 const distInfoPlugin = {
   name: "dist-info",
   setup(build) {
-    build.onResolve({filter: /^dist-info$/}, (args) => {
+    build.onResolve({filter: /^dist-info$/}, () => {
       let filename
       switch (process.env.TARGET_BROWSER) {
         case "chrome":
