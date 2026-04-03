@@ -40,8 +40,8 @@ release: all
 
 .PHONY: source-lint
 source-lint:
-	$(PRETTIER) -c src
-	$(ESLINT) src
+	$(PRETTIER) -c *.js src
+	$(ESLINT) *.js src
 
 .PHONY: source-build
 source-build:
