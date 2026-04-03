@@ -66,8 +66,7 @@ function js_bundle(done) {
           platform: "browser",
           logLevel: "warning",
           metafile: false,
-          minifyIdentifiers: process.env.NODE_ENV == "production",
-          minifyWhitespace: process.env.NODE_ENV == "production",
+          minify: true,
           banner: {
             js: "//" + LICENSE_HEADER.join("\n//"),
           },
