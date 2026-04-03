@@ -314,7 +314,12 @@ async function getPage() {
     } else if (original instanceof HTMLCanvasElement) {
       // Convert <canvas> to <img src>
       const newEl = doc.createElement("img")
-      newEl.setAttribute("src", original.toDataURL("image/png"))
+      try {
+        newEl.setAttribute("src", original.toDataURL("image/png"))
+      } catch (err) {
+        console.error("failed serializing canvas to image: %o", err)
+        return
+      }
       el.replaceWith(newEl)
       el = newEl
     }
