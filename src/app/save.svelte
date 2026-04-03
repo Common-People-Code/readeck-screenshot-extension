@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
   import Progress from "./progress.svelte"
   import {imageTypes} from "../consts"
   import {navigateTo} from "../lib/tab"
-  import {slide} from 'svelte/transition'
+  import {slide} from "svelte/transition"
 
   const States = Object.freeze({
     Initial: 0,
@@ -50,7 +50,8 @@ SPDX-License-Identifier: GPL-3.0-only
   /** @type {Promise<import("../content-script/content-script").PageObj>} */
   let page
 
-  $: disabled = !$connected || ( state !== States.Initial && state !== States.Done )
+  $: disabled =
+    !$connected || (state !== States.Initial && state !== States.Done)
   $: bookmarkLink = new URL(`bookmarks/${bookmarkID}`, $serverURL).toString()
 
   $: favoriteIcon = isMarked ? "icon-[bxs--heart]" : "icon-[bx--heart]"
@@ -274,19 +275,17 @@ SPDX-License-Identifier: GPL-3.0-only
 
 <div class="flex-grow px-3 flex flex-col items-center">
   {#if $currentTab.canSave}
-
     {#if state == States.Error}
-      
-      <h1 class="text-2xl text-center text-red-700">
-        Something went wrong :-(
-      </h1>
-      <p class="my-4">The extension could not save this page.</p>
-      <p class="font-semibold">{error}</p>
-      
+      <div class="grow flex flex-col justify-center">
+        <h1 class="text-2xl text-center text-red-700">
+          Something went wrong :-(
+        </h1>
+        <p class="my-4">The extension could not save this page.</p>
+        <p class="font-semibold">{error}</p>
+      </div>
     {:else}
-
       {#if state == States.Done && bookmarkID}
-        <div transition:slide={{ axis: 'y', duration: 150 }}> 
+        <div transition:slide={{axis: "y", duration: 150}}>
           <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
 
           <p class="my-4 text-center">
@@ -309,15 +308,14 @@ SPDX-License-Identifier: GPL-3.0-only
           class="w-full form-input min-h-11"
           value={title}
           on:keyup={({target: {value}}) => {
-            if(state == States.Initial){
+            if (state == States.Initial) {
               title = value
             } else {
               debounce(() => {
                 title = value
               })
             }
-          }}
-        />
+          }} />
 
         <div class="mt-2 mb-4">
           <span class="flex gap-2">
@@ -351,11 +349,12 @@ SPDX-License-Identifier: GPL-3.0-only
       </div>
 
       {#if state == States.Initial && !isArticle && !isSelection && !isImage}
-        <div class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
+        <div
+          class="flex gap-1 p-1 items-start mb-4 bg-blue-50 rounded shadow text-blue-800">
           <span class="text-blue-700">
             <span class="icon-[bx--info-circle] text-2xl"></span>
           </span>
-          <p class="grow">
+          <p class="grow text-sm leading-snug">
             This page doesn't seem to be an article. You may try to save a
             selection instead of the whole page if Readeck yields unexpected
             results.
@@ -374,7 +373,9 @@ SPDX-License-Identifier: GPL-3.0-only
           {/if}
         </button>
       {:else if state == States.Saving}
-        <h2 class="font-semibold text-base text-center mb-2">Saving Bookmark</h2>
+        <h2 class="font-semibold text-base text-center mb-2">
+          Saving Bookmark
+        </h2>
         <Progress progress={Math.min(100, progress)}></Progress>
         <p class="mt-2 text-center">
           {#if savingState == SavingStates.Content}
@@ -392,8 +393,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <div class="my-4">
           <h2 class="font-semibold text-base">Save the entire page</h2>
           <p>
-            Click on the button above to retrieve and save this page to
-            Readeck.
+            Click on the button above to retrieve and save this page to Readeck.
           </p>
         </div>
 
@@ -432,8 +432,9 @@ SPDX-License-Identifier: GPL-3.0-only
         </ul>
       {/if}
     {/if}
-
   {:else}
-    <p class="font-semibold text-red-700">You cannot save this page</p>
+    <div class="grow flex items-center">
+      <p class="font-semibold text-red-700">You cannot save this page</p>
+    </div>
   {/if}
 </div>

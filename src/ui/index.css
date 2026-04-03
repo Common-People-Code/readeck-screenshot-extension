@@ -89,6 +89,10 @@ body {
       --color-hl-yellow-dark: var(--color-yellow-300);
     }
   }
+
+  body {
+    min-height: 560px !important;
+  }
 }
 
 @layer components {
