@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
   import Progress from "./progress.svelte"
   import {imageTypes} from "../consts"
   import {navigateTo} from "../lib/tab"
+  import {slide} from 'svelte/transition'
 
   const States = Object.freeze({
     Initial: 0,
@@ -49,7 +50,7 @@ SPDX-License-Identifier: GPL-3.0-only
   /** @type {Promise<import("../content-script/content-script").PageObj>} */
   let page
 
-  $: disabled = !$connected || state != States.Initial
+  $: disabled = !$connected || ( state !== States.Initial && state !== States.Done )
   $: bookmarkLink = new URL(`bookmarks/${bookmarkID}`, $serverURL).toString()
 
   $: favoriteIcon = isMarked ? "icon-[bxs--heart]" : "icon-[bx--heart]"
@@ -271,17 +272,52 @@ SPDX-License-Identifier: GPL-3.0-only
   }
 </script>
 
-<div class="flex-grow px-3 flex flex-col justify-center items-center">
+<div class="flex-grow px-3 flex flex-col items-center">
   {#if $currentTab.canSave}
-    {#if state == States.Initial}
+
+    {#if state == States.Error}
+      
+      <h1 class="text-2xl text-center text-red-700">
+        Something went wrong :-(
+      </h1>
+      <p class="my-4">The extension could not save this page.</p>
+      <p class="font-semibold">{error}</p>
+      
+    {:else}
+
+      {#if state == States.Done && bookmarkID}
+        <div transition:slide={{ axis: 'y', duration: 150 }}> 
+          <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
+
+          <p class="my-4 text-center">
+            <a
+              href={bookmarkLink}
+              on:click={navigateTo}
+              class="text-primary font-semibold hf:text-primary-dark"
+              >Open in Readeck</a>
+          </p>
+        </div>
+      {/if}
+
       <div class="w-full">
         <label for="title" class="block font-semibold">Title</label>
+
         <input
           disabled={disabled}
           type="text"
           id="title"
           class="w-full form-input min-h-11"
-          bind:value={title} />
+          value={title}
+          on:keyup={({target: {value}}) => {
+            if(state == States.Initial){
+              title = value
+            } else {
+              debounce(() => {
+                title = value
+              })
+            }
+          }}
+        />
 
         <div class="mt-2 mb-4">
           <span class="flex gap-2">
@@ -312,21 +348,22 @@ SPDX-License-Identifier: GPL-3.0-only
             bind:labels={labels}
             options={$labelList} />
         </div>
+      </div>
 
-        {#if !isArticle && !isSelection && !isImage}
-          <div
-            class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
-            <span class="text-blue-700">
-              <span class="icon-[bx--info-circle] text-2xl"></span>
-            </span>
-            <p class="grow">
-              This page doesn't seem to be an article. You may try to save a
-              selection instead of the whole page if Readeck yields unexpected
-              results.
-            </p>
-          </div>
-        {/if}
+      {#if state == States.Initial && !isArticle && !isSelection && !isImage}
+        <div class="flex gap-1 p-1 items-start my-6 bg-blue-50 rounded shadow text-blue-800">
+          <span class="text-blue-700">
+            <span class="icon-[bx--info-circle] text-2xl"></span>
+          </span>
+          <p class="grow">
+            This page doesn't seem to be an article. You may try to save a
+            selection instead of the whole page if Readeck yields unexpected
+            results.
+          </p>
+        </div>
+      {/if}
 
+      {#if state == States.Initial}
         <button disabled={disabled} class="w-full btn" on:click={save}>
           {#if isImage}
             Save this image
@@ -336,90 +373,40 @@ SPDX-License-Identifier: GPL-3.0-only
             Save this page
           {/if}
         </button>
-
-        {#if !isSelection && !isImage}
-          <div class="my-4">
-            <h2 class="font-semibold text-base">Save the entire page</h2>
-            <p>
-              Click on the button above to retrieve and save this page to
-              Readeck.
-            </p>
-          </div>
-
-          <div class="mb-8">
-            <h2 class="font-semibold text-base">Save selections</h2>
-            <p>
-              Alternatively, you can select one or several parts of the page to
-              restrict what you want Readeck to save for you.
-            </p>
-          </div>
-        {/if}
-      </div>
-    {:else if state == States.Saving}
-      <h1 class="mb-4 text-2xl text-center">Saving Bookmark</h1>
-      <Progress progress={Math.min(100, progress)}></Progress>
-      <p class="mt-4 text-lg text-center">
-        {#if savingState == SavingStates.Content}
-          Processing content
-        {:else if savingState == SavingStates.Saving}
-          Saving page.
-        {:else if savingState == SavingStates.Saved}
-          Bookmark saved.<br />
-          Waiting for Readeck's link.
-        {/if}
-      </p>
-    {:else if state == States.Done}
-      <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
-      {#if bookmarkID}
-        <p class="my-4 text-center">
-          <a
-            href={bookmarkLink}
-            on:click={navigateTo}
-            class="text-primary font-semibold hf:text-primary-dark"
-            >Open in Readeck</a>
+      {:else if state == States.Saving}
+        <h2 class="font-semibold text-base text-center mb-2">Saving Bookmark</h2>
+        <Progress progress={Math.min(100, progress)}></Progress>
+        <p class="mt-2 text-center">
+          {#if savingState == SavingStates.Content}
+            Processing content
+          {:else if savingState == SavingStates.Saving}
+            Saving page.
+          {:else if savingState == SavingStates.Saved}
+            Bookmark saved.<br />
+            Waiting for Readeck's link.
+          {/if}
         </p>
+      {/if}
 
-        <div class="w-full">
-          <label for="title" class="block font-semibold">Title</label>
-          <input
-            type="text"
-            id="title"
-            class="w-full form-input min-h-11"
-            value={title}
-            on:keyup={({target: {value}}) => {
-              debounce(() => {
-                title = value
-              })
-            }} />
-
-          <div class="mt-2 mb-4">
-            <span class="flex gap-2">
-              <label for="label" class="grow font-semibold">Labels</label>
-              {#if keywords.length > 0}
-                <button
-                  type="button"
-                  class="font-semibold text-primary hf:text-primary-dark"
-                  on:click={() => {
-                    labels = [...new Set(labels.concat(keywords))]
-                  }}>
-                  <span class="icon-[mdi--tags]"></span>
-                  Use page keywords</button>
-              {/if}
-              {#if labels.length > 0}
-                <button
-                  type="button"
-                  class="font-semibold text-red-900 hf:text-red-800"
-                  on:click={() => {
-                    labels = []
-                  }}>
-                  <span class="icon-[bx--x-circle]"></span>
-                  Clear all</button>
-              {/if}
-            </span>
-            <Labels bind:labels={labels} options={$labelList} />
-          </div>
+      {#if state == States.Initial && !isSelection && !isImage}
+        <div class="my-4">
+          <h2 class="font-semibold text-base">Save the entire page</h2>
+          <p>
+            Click on the button above to retrieve and save this page to
+            Readeck.
+          </p>
         </div>
 
+        <div class="mb-8">
+          <h2 class="font-semibold text-base">Save selections</h2>
+          <p>
+            Alternatively, you can select one or several parts of the page to
+            restrict what you want Readeck to save for you.
+          </p>
+        </div>
+      {/if}
+
+      {#if state == States.Done}
         <ul class="my-2 w-full flex flex-col gap-2">
           <li>
             <button
@@ -444,13 +431,8 @@ SPDX-License-Identifier: GPL-3.0-only
           </li>
         </ul>
       {/if}
-    {:else if state == States.Error}
-      <h1 class="text-2xl text-center text-red-700">
-        Something went wrong :-(
-      </h1>
-      <p class="my-4">The extension could not save this page.</p>
-      <p class="font-semibold">{error}</p>
     {/if}
+
   {:else}
     <p class="font-semibold text-red-700">You cannot save this page</p>
   {/if}
