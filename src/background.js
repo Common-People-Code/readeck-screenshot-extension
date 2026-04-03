@@ -164,6 +164,10 @@ async function fetchResource(src) {
   let rsp = await fetch(src, {
     credentials: "same-origin",
     signal: controller.signal,
+    headers: {
+      Accept:
+        "text/*,application/*,image/jpeg,image/png,image/svg+xml,image/*;q=0.8,image/webp;q=0.7,*/*;q=0.5",
+    },
   })
   clearTimeout(id)
 
