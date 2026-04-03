@@ -94,7 +94,10 @@ release-sources:
 	test -d web-ext-artifacts || mkdir web-ext-artifacts
 	set -e ;\
 	dest=$(shell echo 'let x = require("./addon/manifest.json"); console.log(x.name + "-" + x.version)' | node -) ;\
-	git archive --format zip --output web-ext-artifacts/$$dest-sources.zip $(shell git rev-parse --abbrev-ref HEAD)
+	git archive --format zip \
+		--output web-ext-artifacts/$$dest-sources.zip \
+		$(shell git rev-parse --abbrev-ref HEAD) \
+		. ":!./screenshots/"
 
 .PHONY: release-firefox
 release-firefox: export NODE_ENV=production
