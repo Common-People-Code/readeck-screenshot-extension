@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.6.3] - 2026-04-03
+### Improved
+- Progress and form display improvements, by [@sockenklaus](https://codeberg.org/sockenklaus)
+- Better linters configuration, by [@mislav](https://codeberg.org/mislav)
+- Add source maps to release artifacts, by [@mislav](https://codeberg.org/mislav)
+- Ignore JS exceptions when attempting to serialize canvas to image, by [@mislav](https://codeberg.org/mislav)
+- Don't send AVIF images to Readeck and prioritize JPEG and PNG formats when possible
+- Prevent unnecessary bookmark update after saving
+
+### Fixed
+- Typo in save dialog, by [@superuser-does](https://codeberg.org/superuser-does)
+
 ## [2.6.2] - 2026-03-04
 ### Added
 - Shadow DOM support, by [@mislav](https://codeberg.org/mislav)
