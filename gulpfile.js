@@ -8,7 +8,6 @@ const path = require("path")
 
 const gulp = require("gulp")
 const gulpEsbuild = require("gulp-esbuild")
-const gulpHeader = require("gulp-header")
 const gulpPostcss = require("gulp-postcss")
 const gulpRename = require("gulp-rename")
 
@@ -60,7 +59,7 @@ function js_bundle(done) {
       .src(x)
       .pipe(
         gulpEsbuild({
-          sourcemap: false,
+          sourcemap: "linked",
           outfile: path.basename(x),
           bundle: true,
           format: "iife",
@@ -69,13 +68,15 @@ function js_bundle(done) {
           metafile: false,
           minifyIdentifiers: process.env.NODE_ENV == "production",
           minifyWhitespace: process.env.NODE_ENV == "production",
+          banner: {
+            js: "//" + LICENSE_HEADER.join("\n//"),
+          },
           loader: {
             ".svg": "text",
           },
           plugins: [sveltePlugin(), distInfoPlugin],
         }),
       )
-      .pipe(gulpHeader("//" + LICENSE_HEADER.join("\n//") + "\n"))
       .pipe(gulp.dest(path.join(DEST, "dist")))
   })
 
