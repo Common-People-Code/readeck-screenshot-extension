@@ -63,18 +63,16 @@ SPDX-License-Identifier: GPL-3.0-only
 
   $: {
     if (
-      bookmarkID &&
-      (isRead !== undefined ||
-        isArchived !== undefined ||
-        isMarked !== undefined ||
-        title !== undefined ||
-        labels !== undefined)
+      isRead !== undefined ||
+      isArchived !== undefined ||
+      isMarked !== undefined ||
+      title !== undefined ||
+      labels !== undefined
     ) {
       const params = {
         title,
         labels,
       }
-
       if (isRead !== undefined) {
         params["read_progress"] = isRead ? 100 : 0
       }
@@ -85,7 +83,11 @@ SPDX-License-Identifier: GPL-3.0-only
         params["is_marked"] = isMarked
       }
 
-      updateBookmark(bookmarkID, params)
+      // we call update instead of updateBookmark,
+      // so we can test there if bookmarkID is set and not
+      // react to its own change (triggering an update right
+      // after saving).
+      update(params)
     }
   }
 
@@ -201,6 +203,17 @@ SPDX-License-Identifier: GPL-3.0-only
       })
     }
   })
+
+  /**
+   * update updates a bookmark.
+   *
+   * @param {object} params Attributes to update
+   */
+  function update(params) {
+    if (bookmarkID) {
+      updateBookmark(bookmarkID, params)
+    }
+  }
 
   /**
    * save saves the page in Readeck
