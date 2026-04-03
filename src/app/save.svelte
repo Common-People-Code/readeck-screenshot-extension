@@ -59,7 +59,7 @@ SPDX-License-Identifier: GPL-3.0-only
   $: archiveIcon = isArchived ? "icon-[bxs--archive]" : "icon-[bx--archive]"
   $: archiveLabel = isArchived ? "Remove from archive" : "Add to archive"
   $: readIcon = isRead ? "icon-[bxs--check-circle]" : "icon-[bx--check-circle]"
-  $: readLabel = isRead ? "Mark as unread" : "Mark a read"
+  $: readLabel = isRead ? "Mark as unread" : "Mark as read"
 
   $: {
     if (
