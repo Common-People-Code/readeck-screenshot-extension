@@ -1,0 +1,49 @@
+# Builds the Chrome extension and attaches the zip to a GitHub release
+# when a tag starting with "v" is pushed.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for Chrome
+        env:
+          TARGET_BROWSER: chrome
+          NODE_ENV: production
+        run: npx gulp
+
+      - name: Package zip
+        run: |
+          rm -rf dist-pkg
+          mkdir dist-pkg
+          cp -r addon "dist-pkg/Readeck Screenshot Extension"
+          find dist-pkg -name '*.map' -delete
+          cd dist-pkg
+          zip -qr "../readeck-screenshot-extension-${GITHUB_REF_NAME}.zip" "Readeck Screenshot Extension"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "readeck-screenshot-extension-${GITHUB_REF_NAME}.zip" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
