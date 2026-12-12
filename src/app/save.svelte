@@ -16,6 +16,11 @@ SPDX-License-Identifier: GPL-3.0-only
   import {imageTypes} from "../consts"
   import {navigateTo} from "../lib/tab"
   import {slide} from "svelte/transition"
+  import {
+    captureFullPage,
+    addScreenshotToHTML,
+    screenshotURL,
+  } from "../lib/screenshot"
 
   const States = Object.freeze({
     Initial: 0,
@@ -25,6 +30,7 @@ SPDX-License-Identifier: GPL-3.0-only
   })
 
   const SavingStates = Object.freeze({
+    Screenshot: -1,
     Content: 0,
     Saving: 1,
     Saved: 2,
@@ -46,6 +52,8 @@ SPDX-License-Identifier: GPL-3.0-only
   let isRead = undefined
   let error = ""
   let timer
+  let withScreenshot = true
+  let screenshotError = ""
 
   /** @type {Promise<import("../content-script/content-script").PageObj>} */
   let page
@@ -226,6 +234,25 @@ SPDX-License-Identifier: GPL-3.0-only
       // Current page HTML content does not matter in single image mode
       if (isImage) payload.content = ""
 
+      // Full-page screenshot, added at the end of the article.
+      // A failed screenshot never blocks the save.
+      screenshotError = ""
+      if (withScreenshot && !isImage && !isSelection && payload.content) {
+        savingState = SavingStates.Screenshot
+        try {
+          const shot = await captureFullPage($currentTab, (v) => {
+            progress = Math.round(v * 50)
+          })
+          const url = screenshotURL(payload.url)
+          payload.content = addScreenshotToHTML(payload.content, url, shot)
+          payload.screenshot = {url, dataURL: shot.dataURL}
+        } catch (e) {
+          console.error(e)
+          screenshotError = e.message || `${e}`
+        }
+        savingState = SavingStates.Content
+      }
+
       // Retrieve page's headers
       const pageRsp = await fetch(payload.url)
       for (let [k, v] of pageRsp.headers) {
@@ -300,6 +327,11 @@ SPDX-License-Identifier: GPL-3.0-only
       {#if state == States.Done && bookmarkID}
         <div transition:slide={{axis: "y", duration: 150}}>
           <h1 class="text-2xl text-center">Bookmark saved! 🎉</h1>
+          {#if screenshotError}
+            <p class="mt-2 text-center text-sm text-red-700">
+              Saved without a screenshot: {screenshotError}
+            </p>
+          {/if}
 
           <p class="my-4 text-center">
             <a
@@ -375,6 +407,13 @@ SPDX-License-Identifier: GPL-3.0-only
         </div>
       {/if}
 
+      {#if state == States.Initial && !isImage && !isSelection}
+        <label class="flex gap-2 items-center mb-3">
+          <input type="checkbox" bind:checked={withScreenshot} />
+          Add a full-page screenshot
+        </label>
+      {/if}
+
       {#if state == States.Initial}
         <button disabled={disabled} class="w-full btn" on:click={save}>
           {#if isImage}
@@ -391,7 +430,9 @@ SPDX-License-Identifier: GPL-3.0-only
         </h2>
         <Progress progress={Math.min(100, progress)}></Progress>
         <p class="mt-2 text-center">
-          {#if savingState == SavingStates.Content}
+          {#if savingState == SavingStates.Screenshot}
+            Taking full-page screenshot. Don't scroll.
+          {:else if savingState == SavingStates.Content}
             Processing content
           {:else if savingState == SavingStates.Saving}
             Saving page.

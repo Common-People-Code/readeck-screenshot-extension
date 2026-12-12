@@ -10,7 +10,7 @@ function manifest(browser) {
 
   const result = {
     manifest_version: 3,
-    name: "readeck",
+    name: "Readeck + Screenshot",
     version: pkg.version,
     description: pkg.description,
     author: `${pkg.author.name} <${pkg.author.email}>`,
@@ -27,7 +27,7 @@ function manifest(browser) {
       extension_pages: "script-src 'self'",
     },
     action: {
-      default_title: "Readeck",
+      default_title: "Readeck + Screenshot",
       default_icon: {
         48: "icon48.png",
       },

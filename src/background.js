@@ -117,6 +117,27 @@ async function savePage(url, params, page) {
     page.prefetch.push(page.url)
   }
 
+  // Add the full-page screenshot, if any. Its URL is made up; the page copy
+  // has an <img> pointing to it, and Readeck takes the file from this upload.
+  if (page.screenshot && page.screenshot.url && page.screenshot.dataURL) {
+    try {
+      const blob = await (await fetch(page.screenshot.dataURL)).blob()
+      form.append(
+        "resource",
+        new Blob([
+          JSON.stringify({
+            url: page.screenshot.url,
+            headers: {"content-type": blob.type || "image/jpeg"},
+          }),
+          "\n",
+          blob,
+        ]),
+      )
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
   // Add other resources, if any
   await Promise.all(
     page.prefetch.map((x) =>

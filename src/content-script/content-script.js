@@ -6,6 +6,7 @@
 import browser from "webextension-polyfill"
 import {getArticleMetadata} from "./metadata"
 import {isArticle} from "./readable"
+import {shotPrepare, shotScroll, shotRestore} from "./screenshot"
 
 const port = browser.runtime.connect({name: "readeck-cs"})
 const rxSrcsetURL = /\s*([^,]\S*[^,](?:\s+[^,]+)?)\s*(?:,|$)/g
@@ -466,6 +467,15 @@ port.onMessage.addListener(async (m) => {
         } catch (e) {
           console.error(e)
         }
+        break
+      case "shotPrepare":
+        result = await shotPrepare()
+        break
+      case "shotScroll":
+        result = await shotScroll(m.options)
+        break
+      case "shotRestore":
+        result = await shotRestore()
         break
     }
   } catch (e) {

@@ -1,3 +1,7 @@
+# Readeck + Screenshot (unofficial fork)
+
+Fork of the official Readeck browser extension that adds a full-page screenshot to the end of each saved page. Not affiliated with Readeck.
+
 # Readeck Browser Extension
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
