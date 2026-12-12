@@ -12,8 +12,12 @@ const CAPTURE_INTERVAL_MS = 600
 // Limits that keep the image a sane size.
 const MAX_PAGE_HEIGHT_CSS = 30000 // stop scrolling past this (endless pages)
 const MAX_FRAMES = 60
-const MAX_IMAGE_WIDTH = 1600 // output pixels
-const MAX_IMAGE_HEIGHT = 30000 // output pixels (canvas limit is about 32767)
+// Readeck copies JPEGs up to 1536 px wide as-is and re-encodes wider ones
+// (internal/bookmarks/archive.go, extract.ImageSizeWide), so stay at 1536.
+const MAX_IMAGE_WIDTH = 1536 // output pixels
+// Readeck drops images over 30 million pixels (pkg/img/native.go), so a
+// tall screenshot is cut into parts that each stay well under it.
+const MAX_PART_PIXELS = 25000000
 const JPEG_QUALITY = 0.85
 
 /**
@@ -58,7 +62,7 @@ function blobToDataURL(blob) {
  *
  * @param {import("./tab").TabItem} tabItem current tab
  * @param {(value: number) => void} onProgress progress callback (0 to 1)
- * @returns {Promise<{dataURL: string, width: number, height: number}>} screenshot
+ * @returns {Promise<{parts: Array<ShotPart>, width: number, height: number}>} screenshot parts
  */
 export async function captureFullPage(tabItem, onProgress) {
   const windowId = tabItem.tab.windowId
@@ -112,93 +116,98 @@ export async function captureFullPage(tabItem, onProgress) {
 }
 
 /**
- * stitch draws every frame on one canvas and returns a JPEG data URL.
+ * Screenshot part, one JPEG.
+ *
+ * @typedef {{dataURL: string, width: number, height: number}} ShotPart
+ */
+
+/**
+ * stitch draws the frames into one or more JPEG parts, top to bottom.
+ * Each part stays under MAX_PART_PIXELS so Readeck keeps it.
  *
  * @param {Array<{y: number, dataURL: string}>} frames captures
  * @param {object} info page measurements from shotPrepare
  * @param {number} height page height to draw, in CSS pixels
- * @returns {Promise<{dataURL: string, width: number, height: number}>} image
+ * @returns {Promise<{parts: Array<ShotPart>, width: number, height: number}>} image parts
  */
 async function stitch(frames, info, height) {
   const first = await dataURLToBitmap(frames[0].dataURL)
 
   // Device pixels per CSS pixel (2 on a Retina screen).
   const scale = first.width / info.windowWidth
+  const frameHeight = first.height
+  first.close()
 
-  // Shrink if needed so the image stays within the size limits.
+  // Only the width is reduced; tall pages are cut into parts instead.
   const fullWidth = info.viewportWidth * scale
-  const fullHeight = height * scale
-  const factor = Math.min(
-    1,
-    MAX_IMAGE_WIDTH / fullWidth,
-    MAX_IMAGE_HEIGHT / fullHeight,
-  )
-
+  const factor = Math.min(1, MAX_IMAGE_WIDTH / fullWidth)
   const outWidth = Math.round(fullWidth * factor)
-  const outHeight = Math.round(fullHeight * factor)
-  const canvas = new OffscreenCanvas(outWidth, outHeight)
-  const ctx = canvas.getContext("2d")
-  ctx.fillStyle = "#fff"
-  ctx.fillRect(0, 0, outWidth, outHeight)
+  const outHeight = Math.round(height * scale * factor)
+  const partHeight = Math.floor(MAX_PART_PIXELS / outWidth)
 
-  for (let i = 0; i < frames.length; i++) {
-    const bmp = i == 0 ? first : await dataURLToBitmap(frames[i].dataURL)
-    // Source: the frame without the scrollbar.
-    const srcW = Math.min(bmp.width, Math.round(fullWidth))
-    ctx.drawImage(
-      bmp,
-      0,
-      0,
-      srcW,
-      bmp.height,
-      0,
-      Math.round(frames[i].y * scale * factor),
-      Math.round(srcW * factor),
-      Math.round(bmp.height * factor),
-    )
-    bmp.close()
+  // Where each frame lands in the full image, in output pixels.
+  const placed = frames.map((f) => ({
+    dataURL: f.dataURL,
+    top: Math.round(f.y * scale * factor),
+    height: Math.round(frameHeight * factor),
+  }))
+
+  /** @type {Array<ShotPart>} */
+  const parts = []
+  for (let partTop = 0; partTop < outHeight; partTop += partHeight) {
+    const h = Math.min(partHeight, outHeight - partTop)
+    const canvas = new OffscreenCanvas(outWidth, h)
+    const ctx = canvas.getContext("2d")
+    ctx.fillStyle = "#fff"
+    ctx.fillRect(0, 0, outWidth, h)
+
+    // Draw only the frames that overlap this part. The canvas clips the rest.
+    for (const f of placed) {
+      if (f.top >= partTop + h || f.top + f.height <= partTop) {
+        continue
+      }
+      const bmp = await dataURLToBitmap(f.dataURL)
+      // Source: the frame without the scrollbar.
+      const srcW = Math.min(bmp.width, Math.round(fullWidth))
+      ctx.drawImage(
+        bmp,
+        0,
+        0,
+        srcW,
+        bmp.height,
+        0,
+        f.top - partTop,
+        Math.round(srcW * factor),
+        f.height,
+      )
+      bmp.close()
+    }
+
+    const blob = await canvas.convertToBlob({
+      type: "image/jpeg",
+      quality: JPEG_QUALITY,
+    })
+    parts.push({
+      dataURL: await blobToDataURL(blob),
+      width: outWidth,
+      height: h,
+    })
   }
 
-  const blob = await canvas.convertToBlob({
-    type: "image/jpeg",
-    quality: JPEG_QUALITY,
-  })
-  return {
-    dataURL: await blobToDataURL(blob),
-    width: outWidth,
-    height: outHeight,
-  }
+  return {parts, width: outWidth, height: outHeight}
 }
 
 /**
- * findMainContainer guesses the element holding the article, so the
- * screenshot lands inside what Readeck keeps.
+ * paragraphParent returns the element directly holding the most paragraph
+ * text under root. Readeck's cleanup keeps roughly this element, so content
+ * added inside it survives.
  *
- * @param {Document} doc page copy
- * @returns {Element} container
+ * @param {Element} root search root
+ * @returns {Element | null} element
  */
-function findMainContainer(doc) {
-  for (const sel of [
-    '[itemprop="articleBody"]',
-    "article",
-    "main",
-    '[role="main"]',
-  ]) {
-    const els = Array.from(doc.querySelectorAll(sel))
-    if (els.length == 1) {
-      return els[0]
-    }
-    if (els.length > 1) {
-      // Several matches: keep the one with the most text.
-      return els.reduce((a, b) =>
-        (b.textContent || "").length > (a.textContent || "").length ? b : a,
-      )
-    }
-  }
-
-  // Fallback: the parent of the most paragraph text.
+function paragraphParent(root) {
   const scores = new Map()
-  for (const p of doc.querySelectorAll("p")) {
+  for (const p of root.querySelectorAll("p")) {
     const parent = p.parentElement
     if (!parent) continue
     scores.set(
@@ -214,31 +223,67 @@ function findMainContainer(doc) {
       bestScore = score
     }
   }
-  return best || doc.body
+  return best
 }
 
 /**
- * addScreenshotToHTML appends a figure with the screenshot at the end of
- * the article in the page copy.
+ * findMainContainer guesses the element holding the article text, so the
+ * screenshot lands inside what Readeck keeps.
+ *
+ * @param {Document} doc page copy
+ * @returns {Element} container
+ */
+function findMainContainer(doc) {
+  let root = doc.body
+  for (const sel of [
+    '[itemprop="articleBody"]',
+    "article",
+    "main",
+    '[role="main"]',
+  ]) {
+    const els = Array.from(doc.querySelectorAll(sel))
+    if (els.length > 0) {
+      // Several matches: keep the one with the most text.
+      root = els.reduce((a, b) =>
+        (b.textContent || "").length > (a.textContent || "").length ? b : a,
+      )
+      break
+    }
+  }
+
+  // Go down to the block that directly holds the paragraphs.
+  return paragraphParent(root) || root
+}
+
+/**
+ * addScreenshotToHTML appends a divider and a figure holding the screenshot
+ * parts, in order, at the end of the article in the page copy.
  *
  * @param {string} html page copy (outerHTML of the document element)
- * @param {string} imageURL URL used for the screenshot resource
- * @param {{width: number, height: number}} size image size
+ * @param {Array<{url: string, width: number, height: number}>} parts screenshot parts
  * @returns {string} updated HTML
  */
-export function addScreenshotToHTML(html, imageURL, size) {
+export function addScreenshotToHTML(html, parts) {
   const doc = new DOMParser().parseFromString(html, "text/html")
   const container = findMainContainer(doc)
 
   const figure = doc.createElement("figure")
   figure.setAttribute("data-readeck-screenshot", "")
 
-  const img = doc.createElement("img")
-  img.setAttribute("src", imageURL)
-  img.setAttribute("alt", "Full-page screenshot")
-  img.setAttribute("width", String(size.width))
-  img.setAttribute("height", String(size.height))
-  figure.appendChild(img)
+  parts.forEach((part, i) => {
+    const img = doc.createElement("img")
+    img.setAttribute("src", part.url)
+    img.setAttribute(
+      "alt",
+      parts.length > 1
+        ? `Full-page screenshot, part ${i + 1} of ${parts.length}`
+        : "Full-page screenshot",
+    )
+    img.setAttribute("width", String(part.width))
+    img.setAttribute("height", String(part.height))
+    img.setAttribute("style", "display:block;margin:0")
+    figure.appendChild(img)
+  })
 
   const caption = doc.createElement("figcaption")
   caption.textContent = `Full-page screenshot, captured ${new Date().toLocaleString()}`
@@ -251,13 +296,18 @@ export function addScreenshotToHTML(html, imageURL, size) {
 }
 
 /**
- * screenshotURL makes up a URL for the screenshot resource. It doesn't need
- * to exist: Readeck takes the file from the upload.
+ * screenshotURLs makes up one URL per screenshot part. They don't need to
+ * exist: Readeck takes the files from the upload.
  *
  * @param {string} pageURL page URL
- * @returns {string} URL
+ * @param {number} count number of parts
+ * @returns {Array<string>} URLs
  */
-export function screenshotURL(pageURL) {
+export function screenshotURLs(pageURL, count) {
   const u = new URL(pageURL)
-  return `${u.origin}/__readeck-screenshot-${Date.now()}.jpg`
+  const stamp = Date.now()
+  return Array.from(
+    {length: count},
+    (_, i) => `${u.origin}/__readeck-screenshot-${stamp}-${i + 1}.jpg`,
+  )
 }

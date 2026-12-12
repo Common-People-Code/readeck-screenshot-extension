@@ -19,7 +19,7 @@ SPDX-License-Identifier: GPL-3.0-only
   import {
     captureFullPage,
     addScreenshotToHTML,
-    screenshotURL,
+    screenshotURLs,
   } from "../lib/screenshot"
 
   const States = Object.freeze({
@@ -243,9 +243,10 @@ SPDX-License-Identifier: GPL-3.0-only
           const shot = await captureFullPage($currentTab, (v) => {
             progress = Math.round(v * 50)
           })
-          const url = screenshotURL(payload.url)
-          payload.content = addScreenshotToHTML(payload.content, url, shot)
-          payload.screenshot = {url, dataURL: shot.dataURL}
+          const urls = screenshotURLs(payload.url, shot.parts.length)
+          const parts = shot.parts.map((part, i) => ({...part, url: urls[i]}))
+          payload.content = addScreenshotToHTML(payload.content, parts)
+          payload.screenshots = parts.map(({url, dataURL}) => ({url, dataURL}))
         } catch (e) {
           console.error(e)
           screenshotError = e.message || `${e}`
