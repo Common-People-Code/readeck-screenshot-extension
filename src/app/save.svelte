@@ -21,6 +21,7 @@ SPDX-License-Identifier: GPL-3.0-only
     addScreenshotToHTML,
     screenshotURLs,
   } from "../lib/screenshot"
+  import {cleanForSite} from "../lib/cleaners"
 
   const States = Object.freeze({
     Initial: 0,
@@ -53,6 +54,27 @@ SPDX-License-Identifier: GPL-3.0-only
   let error = ""
   let timer
   let withScreenshot = true
+  let saveAsShown = false
+
+  // Sites where Readeck's own site handling throws away the page you see.
+  // On these, "Save the page as shown" starts checked.
+  const asShownSites = ["reddit.com"]
+
+  /**
+   * isAsShownSite tells if the URL's host is one of asShownSites
+   * or a subdomain of one.
+   *
+   * @param {string} url page URL
+   * @returns {boolean} true on a listed site
+   */
+  function isAsShownSite(url) {
+    try {
+      const host = new URL(url).hostname
+      return asShownSites.some((d) => host == d || host.endsWith(`.${d}`))
+    } catch (e) {
+      return false
+    }
+  }
   let screenshotError = ""
 
   /** @type {Promise<import("../content-script/content-script").PageObj>} */
@@ -153,6 +175,7 @@ SPDX-License-Identifier: GPL-3.0-only
       state = States.Initial
       savingState = SavingStates.Content
 
+      saveAsShown = isAsShownSite($currentTab.url)
       isArticle = await $currentTab.sendCommand("isArticle")
       isSelection = await $currentTab.sendCommand("isSelection")
       const info = await $currentTab.sendCommand("getInfo")
@@ -234,6 +257,15 @@ SPDX-License-Identifier: GPL-3.0-only
       // Current page HTML content does not matter in single image mode
       if (isImage) payload.content = ""
 
+      // When Readeck's cleanup is skipped, use our own cleaner for the
+      // site, if there is one (old.reddit.com for now).
+      if (saveAsShown && !isImage && !isSelection && payload.content) {
+        const cleaned = cleanForSite(payload.url, payload.content)
+        if (cleaned) {
+          payload.content = cleaned
+        }
+      }
+
       // Full-page screenshot, added at the end of the article.
       // A failed screenshot never blocks the save.
       screenshotError = ""
@@ -245,7 +277,11 @@ SPDX-License-Identifier: GPL-3.0-only
           })
           const urls = screenshotURLs(payload.url, shot.parts.length)
           const parts = shot.parts.map((part, i) => ({...part, url: urls[i]}))
-          payload.content = addScreenshotToHTML(payload.content, parts)
+          payload.content = addScreenshotToHTML(
+            payload.content,
+            parts,
+            saveAsShown,
+          )
           payload.screenshots = parts.map(({url, dataURL}) => ({url, dataURL}))
         } catch (e) {
           console.error(e)
@@ -266,6 +302,9 @@ SPDX-License-Identifier: GPL-3.0-only
 
       payload.title = title
       payload.labels = labels
+      // Skips Readeck's cleanup and site scripts, so it keeps the page
+      // exactly as the browser rendered it.
+      payload.keepAsShown = saveAsShown && !isImage
       savingState = SavingStates.Saving
       const rsp = await savePage(payload)
       if (rsp.error) {
@@ -412,6 +451,10 @@ SPDX-License-Identifier: GPL-3.0-only
         <label class="flex gap-2 items-center mb-3">
           <input type="checkbox" bind:checked={withScreenshot} />
           Add a full-page screenshot
+        </label>
+        <label class="flex gap-2 items-center mb-3">
+          <input type="checkbox" bind:checked={saveAsShown} />
+          Save the page as shown (skip Readeck's cleanup)
         </label>
       {/if}
 

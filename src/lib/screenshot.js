@@ -261,11 +261,13 @@ function findMainContainer(doc) {
  *
  * @param {string} html page copy (outerHTML of the document element)
  * @param {Array<{url: string, width: number, height: number}>} parts screenshot parts
+ * @param {boolean} atPageEnd put it at the end of the page instead of the
+ *   article (used when Readeck's cleanup is skipped)
  * @returns {string} updated HTML
  */
-export function addScreenshotToHTML(html, parts) {
+export function addScreenshotToHTML(html, parts, atPageEnd = false) {
   const doc = new DOMParser().parseFromString(html, "text/html")
-  const container = findMainContainer(doc)
+  const container = atPageEnd ? doc.body : findMainContainer(doc)
 
   const figure = doc.createElement("figure")
   figure.setAttribute("data-readeck-screenshot", "")

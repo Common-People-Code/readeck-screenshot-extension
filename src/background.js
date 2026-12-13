@@ -91,7 +91,7 @@ async function savePage(url, params, page) {
   form.append("url", page.url)
   form.append("title", page.title)
 
-  if (page.fromSelection === true) {
+  if (page.fromSelection === true || page.keepAsShown === true) {
     form.append("feature_find_main", false)
   }
 

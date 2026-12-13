@@ -42,6 +42,7 @@ Chrome doesn't update unpacked extensions by itself. Your Readeck login is kept 
 | "Manifest file is missing or unreadable" | You picked the folder above the right one | Pick the folder that has `manifest.json` directly inside it. |
 | The extension disappeared after a restart | The folder was moved or deleted | Put the folder back and repeat steps 5–7. |
 | "Saved without a screenshot" in the popup | The capture failed | Click the extension icon (not the keyboard shortcut) and try again. Don't scroll or switch tabs while it says "Taking full-page screenshot". |
+| Readeck saves only part of the page, shows "content script error", or drops the screenshot | Readeck's own handling for that site replaces what you saw (Reddit does this) | Check **Save the page as shown** before saving. It starts checked on reddit.com. It keeps the whole page, menus and comments included. On old.reddit.com the extension tidies the page itself: post, images, and comments only. |
 
 ## Make a release
 
